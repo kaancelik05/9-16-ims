@@ -5,7 +5,7 @@
       <div class="flex items-center gap-2 text-label-sm text-outline">
         <span class="font-medium text-primary">Workspace</span>
       </div>
-      <h1 class="text-headline-lg font-bold tracking-tight text-on-surface">Settings</h1>
+      <h1 class="text-headline-lg font-bold tracking-tight text-on-surface">{{ 'Settings' | t }}</h1>
     </div>
     @if (note()) {
       <span class="rounded-full bg-primary-container/15 px-3 py-1.5 text-label-sm font-medium text-primary">
@@ -19,7 +19,7 @@
     <div class="flex flex-col gap-space-md rounded-xl border border-outline-variant/30 bg-surface-low p-space-lg shadow-2xl">
       <div class="flex items-center gap-2">
         <span translate="no" class="material-symbols-outlined notranslate text-[20px] text-primary">account_circle</span>
-        <h2 class="text-title-md font-bold text-on-surface">Account</h2>
+        <h2 class="text-title-md font-bold text-on-surface">{{ 'Account' | t }}</h2>
       </div>
       <div class="flex flex-col gap-2 rounded-lg bg-surface-lowest p-3">
         <span class="text-body-sm font-semibold text-on-surface">
@@ -35,7 +35,7 @@
         class="flex items-center justify-center gap-2 rounded-lg bg-surface-high px-4 py-2.5 text-body-md font-semibold text-on-surface transition-all hover:bg-surface-bright"
       >
         <span translate="no" class="material-symbols-outlined notranslate text-[18px]">person</span>
-        View profile
+        {{ 'View profile' | t }}
       </a>
     </div>
 
@@ -43,7 +43,7 @@
     <div class="flex flex-col gap-space-md rounded-xl border border-outline-variant/30 bg-surface-low p-space-lg shadow-2xl">
       <div class="flex items-center gap-2">
         <span translate="no" class="material-symbols-outlined notranslate text-[20px] text-[#F06A6A]">sync_alt</span>
-        <h2 class="text-title-md font-bold text-on-surface">Asana Integration</h2>
+        <h2 class="text-title-md font-bold text-on-surface">{{ 'Asana Integration' | t }}</h2>
       </div>
       @if (connection(); as c) {
         <div class="flex flex-col gap-2 rounded-lg bg-surface-lowest p-3 font-data-mono text-label-sm">
@@ -70,21 +70,21 @@
           class="flex items-center justify-center gap-2 rounded-lg bg-surface-high px-4 py-2.5 text-body-md font-semibold text-on-surface transition-all hover:bg-surface-bright"
         >
           <span translate="no" class="material-symbols-outlined notranslate text-[18px]">open_in_new</span>
-          Open project board
+          <span>{{ 'Open project board' | t }}</span>
         </a>
       } @else {
         <p class="text-body-sm text-on-surface-variant">
           No linked project. Connect a webhook from the Campaign board.
         </p>
       }
-      <p class="text-label-sm text-outline">PAT lives only in Edge Function secrets.</p>
+      <p class="text-label-sm text-outline">{{ 'PAT lives only in Edge Function secrets.' | t }}</p>
     </div>
 
     <!-- ── Metric provenance ──────────────────────────────────────── -->
     <div class="flex flex-col gap-space-md rounded-xl border border-outline-variant/30 bg-surface-low p-space-lg shadow-2xl">
       <div class="flex items-center gap-2">
         <span translate="no" class="material-symbols-outlined notranslate text-[20px] text-primary">fact_check</span>
-        <h2 class="text-title-md font-bold text-on-surface">Data Sources</h2>
+        <h2 class="text-title-md font-bold text-on-surface">{{ 'Data Sources' | t }}</h2>
       </div>
       <div class="flex flex-col gap-2">
         <div class="flex items-center justify-between rounded-lg bg-surface-lowest p-2.5">
@@ -113,12 +113,221 @@
     </div>
   </div>
 
+  <!-- ── Admin-only: Asana Board Integration Wizard ──────────────── -->
+  @if (isAdmin()) {
+    <div class="flex flex-col gap-space-md rounded-xl border border-primary/30 bg-surface-low p-space-lg shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span translate="no" class="material-symbols-outlined notranslate text-[20px] text-primary">hub</span>
+          <h2 class="text-title-md font-bold text-on-surface">{{ 'Asana Board Integration (Admin Only)' | t }}</h2>
+        </div>
+        <span class="rounded-full bg-primary-container/20 px-2.5 py-0.5 font-data-mono text-label-sm font-semibold text-primary">
+          {{ 'Admin Only' | t }}
+        </span>
+      </div>
+
+      <!-- Connected boards list -->
+      @if (connections().length > 0) {
+        <div class="flex flex-col gap-2">
+          <span class="text-label-sm font-semibold uppercase tracking-wider text-outline">{{ 'Connected Boards' | t }}</span>
+          @for (c of connections(); track c.project_gid) {
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-lowest px-3.5 py-2.5">
+              <div class="flex items-center gap-2.5">
+                <span class="h-2 w-2 rounded-full bg-tertiary"></span>
+                <span class="text-body-sm font-semibold text-on-surface">{{ c.project_name ?? c.project_gid }}</span>
+                <span class="font-data-mono text-label-sm text-outline">{{ c.project_gid }}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <a
+                  [href]="'https://app.asana.com/0/' + c.project_gid"
+                  target="_blank"
+                  rel="noopener"
+                  class="rounded-md bg-surface-container px-2.5 py-1 text-label-sm font-semibold text-on-surface hover:bg-surface-high"
+                >
+                  {{ 'Open in Asana' | t }}
+                </a>
+                <button
+                  type="button"
+                  (click)="disconnectBoard(c.project_gid)"
+                  [disabled]="wizardBusy()"
+                  class="rounded-md bg-error/15 px-2.5 py-1 text-label-sm font-semibold text-error hover:bg-error/25 disabled:opacity-50"
+                >
+                  {{ 'Disconnect' | t }}
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Step 1: PAT / Test Connection -->
+      <div class="flex flex-col gap-2 rounded-xl bg-surface-lowest p-4">
+        <span class="text-label-sm font-semibold uppercase tracking-wider text-outline">
+          {{ '1. Asana Personal Access Token (PAT)' | t }}
+        </span>
+        <div class="flex flex-col gap-2 sm:flex-row">
+          <input
+            type="password"
+            [value]="patInput()"
+            (input)="patInput.set($any($event.target).value)"
+            [placeholder]="'Leave empty to use server secret PAT, or paste new PAT…' | t"
+            class="h-9 flex-1 rounded-lg border border-outline-variant/30 bg-surface-container px-3 text-body-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
+          />
+          <button
+            type="button"
+            (click)="validateAsanaPat()"
+            [disabled]="wizardBusy()"
+            class="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-primary-container px-4 text-label-md font-semibold text-on-primary-container hover:bg-primary-strong disabled:opacity-60"
+          >
+            <span translate="no" class="material-symbols-outlined notranslate text-[16px]">verified_user</span>
+            <span>{{ 'Test & Load Workspaces' | t }}</span>
+          </button>
+        </div>
+        @if (asanaUser(); as u) {
+          <p class="text-label-sm font-medium text-tertiary">
+            ✓ {{ 'Connected as' | t }} {{ u.name }} {{ u.email ? '(' + u.email + ')' : '' }}
+          </p>
+        }
+      </div>
+
+      <!-- Step 2: Workspace & Board Selection -->
+      @if (workspaces().length > 0) {
+        <div class="grid grid-cols-1 gap-3 rounded-xl bg-surface-lowest p-4 md:grid-cols-2">
+          <label class="flex flex-col gap-1 text-label-sm text-outline">
+            {{ '2. Workspace' | t }}
+            <select
+              [value]="selectedWorkspaceGid()"
+              (change)="selectWorkspace($any($event.target).value)"
+              class="h-9 rounded-lg border border-outline-variant/30 bg-surface-container px-3 text-body-sm text-on-surface"
+            >
+              @for (ws of workspaces(); track ws.gid) {
+                <option [value]="ws.gid">{{ ws.name }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 text-label-sm text-outline">
+            {{ '3. Asana Board (Project)' | t }}
+            <select
+              [value]="selectedProjectGid()"
+              (change)="selectProject($any($event.target).value)"
+              class="h-9 rounded-lg border border-outline-variant/30 bg-surface-container px-3 text-body-sm text-on-surface"
+            >
+              <option value="">{{ 'Select a project…' | t }}</option>
+              @for (p of asanaProjects(); track p.gid) {
+                <option [value]="p.gid">{{ p.name }}</option>
+              }
+            </select>
+          </label>
+        </div>
+      }
+
+      <!-- Step 3: Board Inspection & Campaign Link -->
+      @if (boardInspection(); as info) {
+        <div class="flex flex-col gap-3 rounded-xl bg-surface-lowest p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-label-sm font-semibold uppercase tracking-wider text-outline">
+              {{ '4. Kanban Section Check (5 Stages)' | t }}
+            </span>
+            <label class="flex cursor-pointer items-center gap-2 text-label-sm text-on-surface">
+              <input
+                type="checkbox"
+                [checked]="createMissingSections()"
+                (change)="createMissingSections.set(!createMissingSections())"
+                class="h-4 w-4 rounded border-outline-variant text-primary"
+              />
+              <span>{{ 'Auto-create missing sections in Asana' | t }}</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-5">
+            @for (st of info.stages; track st.stage) {
+              <div class="rounded-lg border p-2.5 text-label-sm" [class]="st.matchedSection ? 'border-tertiary/30 bg-tertiary/5' : 'border-amber-500/30 bg-amber-500/5'">
+                <div class="font-semibold text-on-surface">{{ st.canonicalName }}</div>
+                <div class="mt-1 text-[11px]" [class]="st.matchedSection ? 'text-tertiary' : 'text-amber-400'">
+                  {{ st.matchedSection ? '✓ ' + st.matchedSection : 'Missing (will create)' }}
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 border-t border-outline-variant/20 pt-3 md:grid-cols-2">
+            <div class="flex flex-col gap-1.5">
+              <span class="text-label-sm text-outline">{{ '5. Link to Campaign' | t }}</span>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  (click)="campaignLinkMode.set('new')"
+                  class="rounded-lg px-3 py-1.5 text-label-sm font-semibold"
+                  [class]="campaignLinkMode() === 'new' ? 'bg-primary-container text-on-primary-container' : 'bg-surface-container text-outline'"
+                >
+                  {{ 'Create New Campaign' | t }}
+                </button>
+                <button
+                  type="button"
+                  (click)="campaignLinkMode.set('existing')"
+                  class="rounded-lg px-3 py-1.5 text-label-sm font-semibold"
+                  [class]="campaignLinkMode() === 'existing' ? 'bg-primary-container text-on-primary-container' : 'bg-surface-container text-outline'"
+                >
+                  {{ 'Link Existing Campaign' | t }}
+                </button>
+              </div>
+            </div>
+
+            @if (campaignLinkMode() === 'new') {
+              <label class="flex flex-col gap-1 text-label-sm text-outline">
+                {{ 'Campaign Name' | t }}
+                <input
+                  type="text"
+                  [value]="newCampaignName()"
+                  (input)="newCampaignName.set($any($event.target).value)"
+                  class="h-9 rounded-lg border border-outline-variant/30 bg-surface-container px-3 text-body-sm text-on-surface"
+                />
+              </label>
+            } @else {
+              <label class="flex flex-col gap-1 text-label-sm text-outline">
+                {{ 'Select Campaign' | t }}
+                <select
+                  [value]="selectedCampaignId()"
+                  (change)="selectedCampaignId.set($any($event.target).value)"
+                  class="h-9 rounded-lg border border-outline-variant/30 bg-surface-container px-3 text-body-sm text-on-surface"
+                >
+                  <option value="">{{ 'Choose campaign…' | t }}</option>
+                  @for (camp of campaignContext.campaigns(); track camp.id) {
+                    <option [value]="camp.id">{{ camp.name }}</option>
+                  }
+                </select>
+              </label>
+            }
+          </div>
+
+          <button
+            type="button"
+            (click)="provisionSelectedBoard()"
+            [disabled]="wizardBusy()"
+            class="mt-1 flex h-10 items-center justify-center gap-2 rounded-lg bg-primary-container px-4 text-body-sm font-bold text-on-primary-container hover:bg-primary-strong disabled:opacity-60"
+          >
+            <span translate="no" class="material-symbols-outlined notranslate text-[18px]">rocket_launch</span>
+            <span>{{ (wizardBusy() ? 'Provisioning…' : 'Activate & Sync Asana Board') | t }}</span>
+          </button>
+        </div>
+      }
+
+      @if (wizardError()) {
+        <p class="rounded-lg bg-error/10 px-3 py-2 text-body-sm font-medium text-error">{{ wizardError() }}</p>
+      }
+      @if (wizardSuccess()) {
+        <p class="rounded-lg bg-tertiary/10 px-3 py-2 text-body-sm font-medium text-tertiary">{{ wizardSuccess() }}</p>
+      }
+    </div>
+  }
+
   <!-- ── Team ───────────────────────────────────────────────────────── -->
   <div class="flex flex-col gap-space-md rounded-xl border border-outline-variant/30 bg-surface-low p-space-lg shadow-2xl">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span translate="no" class="material-symbols-outlined notranslate text-[20px] text-primary">group</span>
-        <h2 class="text-title-md font-bold text-on-surface">Team</h2>
+        <h2 class="text-title-md font-bold text-on-surface">{{ 'Team' | t }}</h2>
       </div>
       <span class="font-data-mono text-label-sm text-outline">
         {{ team().length }} members · {{ isAdmin() ? 'role changes enabled' : 'read-only (admin only)' }}

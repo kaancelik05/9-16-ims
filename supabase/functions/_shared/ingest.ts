@@ -34,16 +34,28 @@ export async function ingestTask(gid: string, action: string, started: number): 
     const sectionName = membership?.section?.name ?? null;
 
     let campaignId: string | null = null;
+    let sectionMap: Record<string, string> = {};
     if (projectGid) {
-      const { data: campaign } = await supabase
-        .from('campaigns')
-        .select('id')
-        .eq('asana_project_gid', projectGid)
-        .maybeSingle();
+      const [{ data: campaign }, { data: conn }] = await Promise.all([
+        supabase
+          .from('campaigns')
+          .select('id')
+          .eq('asana_project_gid', projectGid)
+          .maybeSingle(),
+        supabase
+          .from('asana_connections')
+          .select('section_map')
+          .eq('project_gid', projectGid)
+          .maybeSingle(),
+      ]);
       campaignId = campaign?.id ?? null;
+      sectionMap = (conn?.section_map as Record<string, string> | null) ?? {};
     }
 
-    const stage = mapSectionToStage(sectionName);
+    const mappedFromMap = Object.entries(sectionMap).find(
+      ([, name]) => name.toLowerCase() === (sectionName ?? '').toLowerCase(),
+    )?.[0];
+    const stage = (mappedFromMap as ReturnType<typeof mapSectionToStage> | undefined) ?? mapSectionToStage(sectionName);
     const format = customFieldByName(task.custom_fields, 'Content Format');
     const feeRaw = customFieldByName(task.custom_fields, 'Deliverable Fee');
     const approvalRaw = customFieldByName(task.custom_fields, 'Approval Status');

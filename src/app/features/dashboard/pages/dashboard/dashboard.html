@@ -14,28 +14,28 @@
       <div class="flex flex-col gap-1">
         <div class="flex items-center gap-2">
           <span class="font-data-mono text-label-sm uppercase tracking-wider text-outline">
-            Dashboard
+            {{ 'Dashboard' | t }}
           </span>
           <span class="text-label-sm text-outline">/</span>
           <span class="font-data-mono text-label-sm tracking-wide text-primary">
-            Global Campaign Velocity
+            {{ 'Global Campaign Velocity' | t }}
           </span>
           <span
             class="flex items-center gap-1 rounded-full bg-surface-high px-2 py-0.5 font-data-mono text-label-sm text-tertiary"
           >
             <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-tertiary"></span>
-            Live Ingest
+            {{ 'Live Ingest' | t }}
           </span>
         </div>
         <h1 class="text-headline-lg tracking-tight text-on-surface">
-          Active Campaign: {{ activeCampaign() }}
+          {{ 'Active Campaign:' | t }} {{ activeCampaign() }}
         </h1>
       </div>
 
       <div class="flex flex-wrap items-center gap-space-sm">
         <div class="flex items-center gap-2 rounded-lg bg-surface-container px-3 py-2">
           <span translate="no" class="material-symbols-outlined notranslate text-[18px] text-tertiary">tune</span>
-          <span class="text-label-md text-on-surface">Target Flight: 45 Days</span>
+          <span class="text-label-md text-on-surface">{{ 'Target Flight: 45 Days' | t }}</span>
           <span class="font-data-mono text-label-sm text-outline">{{ flightLabel() }}</span>
         </div>
       </div>
@@ -51,7 +51,7 @@
       <div class="flex items-start justify-between">
         <div class="flex flex-col">
           <span class="text-label-sm uppercase tracking-wider text-outline">
-            Total Campaign Reach
+            {{ 'Total Campaign Reach' | t }}
           </span>
           <span class="mt-1 text-display-lg tracking-tight text-on-surface">{{ kpi().reach }}</span>
         </div>
@@ -63,9 +63,9 @@
         <div class="flex items-center justify-between text-label-sm">
           <span class="flex items-center gap-0.5 font-data-mono text-tertiary">
             <span translate="no" class="material-symbols-outlined notranslate text-[14px]">trending_up</span>
-            {{ kpi().impressions }} impressions
+            {{ kpi().impressions }} {{ 'impressions' | t }}
           </span>
-          <span class="font-data-mono text-on-surface-variant">{{ kpi().reachPct }}% of Impr</span>
+          <span class="font-data-mono text-on-surface-variant">{{ kpi().reachPct }}% {{ 'of Impr' | t }}</span>
         </div>
         <div class="h-1.5 w-full overflow-hidden rounded-full bg-surface-high">
           <div
@@ -83,7 +83,7 @@
       <div class="flex items-start justify-between">
         <div class="flex flex-col">
           <span class="text-label-sm uppercase tracking-wider text-outline">
-            Avg. Engagement Rate
+            {{ 'Avg. Engagement Rate' | t }}
           </span>
           <span class="mt-1 text-display-lg tracking-tight text-on-surface">{{ kpi().er }}</span>
         </div>
@@ -93,9 +93,9 @@
       </div>
       <div class="mt-4 flex items-end justify-between">
         <div class="flex flex-col">
-          <span class="text-label-sm text-outline">Vertical Benchmark</span>
+          <span class="text-label-sm text-outline">{{ 'Vertical Benchmark' | t }}</span>
           <span class="text-body-sm font-data-mono text-on-surface-variant">
-            2.90% Industry Par
+            {{ '2.90% Industry Par' | t }}
           </span>
         </div>
         <div
@@ -113,7 +113,7 @@
       <div class="flex items-start justify-between">
         <div class="flex flex-col">
           <span class="text-label-sm uppercase tracking-wider text-outline">
-            Spent / Committed
+            {{ 'Spent / Committed' | t }}
           </span>
           <div class="mt-1 flex items-baseline gap-1">
             <span class="text-headline-lg tracking-tight text-on-surface">{{ kpi().spent }}</span>
@@ -126,8 +126,8 @@
       </div>
       <div class="mt-4 flex flex-col gap-2">
         <div class="flex items-center justify-between text-label-sm">
-          <span class="font-data-mono text-on-surface-variant">Pacing Rate: Normal</span>
-          <span class="font-data-mono text-primary">{{ kpi().burnPct }}% Burned</span>
+          <span class="font-data-mono text-on-surface-variant">{{ 'Pacing Rate: Normal' | t }}</span>
+          <span class="font-data-mono text-primary">{{ kpi().burnPct }}% {{ 'Burned' | t }}</span>
         </div>
         <div class="h-1.5 w-full overflow-hidden rounded-full bg-surface-high">
           <div
@@ -145,7 +145,7 @@
       <div class="flex items-start justify-between">
         <div class="flex flex-col">
           <span class="text-label-sm uppercase tracking-wider text-outline">
-            Blended Campaign ROI
+            {{ 'Blended Campaign ROI' | t }}
           </span>
           <span class="mt-1 text-display-lg tracking-tight text-tertiary">{{ kpi().roi }}</span>
         </div>
@@ -155,13 +155,13 @@
       </div>
       <div class="mt-4 flex items-center justify-between">
         <div class="flex flex-col">
-          <span class="text-label-sm text-outline">Projected EMV Value</span>
+          <span class="text-label-sm text-outline">{{ 'Projected EMV Value' | t }}</span>
           <span class="text-body-sm font-data-mono font-semibold text-on-surface">
             {{ kpi().emv }}
           </span>
         </div>
         <span class="rounded-full bg-tertiary/15 px-2 py-0.5 text-label-sm font-data-mono text-tertiary">
-          Optimal
+          {{ 'Optimal' | t }}
         </span>
       </div>
     </div>
@@ -177,9 +177,9 @@
         <div class="mb-space-md flex items-center justify-between pb-space-sm">
           <div class="flex items-center gap-2">
             <span translate="no" class="material-symbols-outlined notranslate text-[20px] text-primary">hub</span>
-            <h2 class="text-headline-sm text-on-surface">Platform Telemetry &amp; Ingest</h2>
+            <h2 class="text-headline-sm text-on-surface">{{ 'Platform Telemetry & Ingest' | t }}</h2>
           </div>
-          <span class="font-data-mono text-label-sm text-outline">Refresh: 1 hour cadence</span>
+          <span class="font-data-mono text-label-sm text-outline">{{ 'Refresh: 1 hour cadence' | t }}</span>
         </div>
 
         <div class="grid grid-cols-1 gap-space-sm sm:grid-cols-2">
@@ -223,9 +223,9 @@
         class="mt-space-md flex items-center justify-between rounded-lg bg-surface-lowest p-space-sm"
       >
         <div class="flex flex-col">
-          <span class="text-label-sm text-outline">Hourly Cross-Network Velocity</span>
+          <span class="text-label-sm text-outline">{{ 'Hourly Cross-Network Velocity' | t }}</span>
           <span class="text-headline-sm font-semibold text-on-surface">
-            14,280 Engagements / hr
+            14,280 {{ 'Engagements / hr' | t }}
           </span>
         </div>
         <div class="flex h-9 w-48 items-end gap-1">
@@ -251,7 +251,7 @@
               sync_saved_locally
             </span>
             <h2 class="text-headline-sm text-on-surface">
-              Asana Task Stream • Live Two-Way Sync
+              {{ 'Asana Task Stream • Live Two-Way Sync' | t }}
             </h2>
           </div>
           <div class="flex items-center gap-2">
@@ -280,7 +280,7 @@
                     <span class="truncate text-title-md text-on-surface">{{ t.title }}</span>
                   </div>
                   <span class="truncate text-body-sm text-on-surface-variant">
-                    Assigned: {{ t.assignee }}
+                    {{ 'Assigned:' | t }} {{ t.assignee }}
                   </span>
                 </div>
               </div>
@@ -299,12 +299,12 @@
       </div>
 
       <div class="mt-space-md flex items-center justify-between pt-space-xs">
-        <span class="text-label-sm text-outline">Webhooks: 18 active listeners</span>
+        <span class="text-label-sm text-outline">{{ 'Webhooks: 18 active listeners' | t }}</span>
         <a
           routerLink="/campaigns"
           class="flex items-center gap-1 text-label-md text-primary hover:underline"
         >
-          <span>Open Full Asana Board</span>
+          <span>{{ 'Open Full Asana Board' | t }}</span>
           <span translate="no" class="material-symbols-outlined notranslate text-[16px]">arrow_forward</span>
         </a>
       </div>
@@ -321,13 +321,13 @@
             <span translate="no" class="material-symbols-outlined notranslate text-[22px] text-tertiary">verified_user</span>
             <div class="flex flex-col">
               <div class="flex items-center gap-2">
-                <h2 class="text-headline-sm text-on-surface">AI Brand Safety &amp; Risk Radar</h2>
+                <h2 class="text-headline-sm text-on-surface">{{ 'AI Brand Safety & Risk Radar' | t }}</h2>
                 <span class="rounded bg-surface-container px-2 py-0.5 font-data-mono text-label-sm text-primary">
                   Sentinel-V4
                 </span>
               </div>
               <span class="text-body-sm text-outline">
-                Continuous semantic NLP scanning of comments, historical posts &amp; FTC hashtags
+                {{ 'Continuous semantic NLP scanning of comments, historical posts & FTC hashtags' | t }}
               </span>
             </div>
           </div>
@@ -337,7 +337,7 @@
               class="flex items-center gap-1.5 rounded-lg bg-surface-high px-3 py-1.5 text-label-md text-on-surface transition-all hover:bg-surface-bright"
             >
               <span translate="no" class="material-symbols-outlined notranslate text-[16px]">security_update_good</span>
-              <span>Run Deep Scan</span>
+              <span>{{ 'Run Deep Scan' | t }}</span>
             </button>
           </div>
         </div>
@@ -354,23 +354,23 @@
               <div class="flex items-baseline gap-2">
                 <span class="text-headline-lg font-bold text-tertiary">98.2%</span>
                 <span class="text-label-md font-semibold uppercase tracking-wider text-on-surface">
-                  Campaign Safety Index
+                  {{ 'Campaign Safety Index' | t }}
                 </span>
               </div>
               <p class="text-body-sm text-on-surface-variant">
-                0 Critical flags detected across 42 published vertical reels. 1 Advisory note active.
+                {{ '0 Critical flags detected across 42 published vertical reels. 1 Advisory note active.' | t }}
               </p>
             </div>
           </div>
           <div class="flex items-center gap-3">
             <div class="flex flex-col text-right">
-              <span class="font-data-mono text-label-sm text-outline">FTC Compliance</span>
-              <span class="text-title-md font-data-mono text-tertiary">100% Pass</span>
+              <span class="font-data-mono text-label-sm text-outline">{{ 'FTC Compliance' | t }}</span>
+              <span class="text-title-md font-data-mono text-tertiary">100% {{ 'Pass' | t }}</span>
             </div>
             <div class="h-8 w-px bg-surface-high"></div>
             <div class="flex flex-col text-right">
-              <span class="font-data-mono text-label-sm text-outline">Bot Traffic Ratio</span>
-              <span class="text-title-md font-data-mono text-on-surface">1.2% Negligible</span>
+              <span class="font-data-mono text-label-sm text-outline">{{ 'Bot Traffic Ratio' | t }}</span>
+              <span class="text-title-md font-data-mono text-on-surface">1.2% {{ 'Negligible' | t }}</span>
             </div>
           </div>
         </div>
@@ -435,7 +435,7 @@
             <span translate="no" class="material-symbols-outlined notranslate text-[20px] text-primary">
               assignment_turned_in
             </span>
-            <h2 class="text-headline-sm text-on-surface">Consent &amp; Rights</h2>
+            <h2 class="text-headline-sm text-on-surface">{{ 'Consent & Rights' | t }}</h2>
           </div>
           <span class="font-data-mono text-label-sm text-outline">Q2 Roster</span>
         </div>
@@ -444,7 +444,7 @@
           <!-- Consent meter -->
           <div class="flex flex-col gap-3 rounded-lg bg-surface-container p-space-md">
             <div class="flex items-center justify-between">
-              <span class="text-label-md text-on-surface">Signed &amp; Cleared</span>
+              <span class="text-label-md text-on-surface">{{ 'Signed & Cleared' | t }}</span>
               <span class="text-title-md font-data-mono text-tertiary">24 / 28 (86%)</span>
             </div>
             <div class="flex h-2 w-full overflow-hidden rounded-full bg-surface-high">
@@ -452,8 +452,8 @@
               <div class="h-full bg-secondary-container" style="width: 14%"></div>
             </div>
             <div class="flex items-center justify-between text-label-sm font-data-mono text-outline">
-              <span>24 Cleared for Paid Ads</span>
-              <span>3 Pending Signatures</span>
+              <span>24 {{ 'Cleared for Paid Ads' | t }}</span>
+              <span>3 {{ 'Pending Signatures' | t }}</span>
             </div>
           </div>
 
@@ -461,21 +461,21 @@
           <div class="flex flex-col gap-2 rounded-lg bg-surface-container p-space-md">
             <div class="flex items-center gap-2 text-title-md text-on-surface">
               <span translate="no" class="material-symbols-outlined notranslate text-[18px] text-primary">copyright</span>
-              <span>Rights Clearance Envelope</span>
+              <span>{{ 'Rights Clearance Envelope' | t }}</span>
             </div>
             <p class="text-body-sm text-on-surface-variant">
-              12-month global paid amplification cleared · Meta, ByteDance &amp; Google.
+              {{ '12-month global paid amplification cleared · Meta, ByteDance & Google.' | t }}
             </p>
             <div class="flex items-center justify-between pt-2 text-label-sm font-data-mono text-outline">
-              <span>Whitelisting Window:</span>
-              <span class="text-on-surface">Active through Jun 2026</span>
+              <span>{{ 'Whitelisting Window:' | t }}</span>
+              <span class="text-on-surface">{{ 'Active through Jun 2026' | t }}</span>
             </div>
           </div>
 
           <!-- Pending signatures -->
           <div class="flex flex-col gap-2">
             <span class="text-label-sm uppercase tracking-wider text-outline">
-              Awaiting Countersignature
+              {{ 'Awaiting Countersignature' | t }}
             </span>
             @for (p of pendingConsents(); track p.id || p.handle) {
               <div class="flex items-center justify-between gap-2 rounded-lg bg-surface-lowest p-2">
@@ -519,7 +519,7 @@
         class="mt-space-md flex w-full items-center justify-center gap-2 rounded-lg bg-surface-high py-2.5 text-label-md text-on-surface transition-all hover:bg-surface-bright disabled:opacity-50"
       >
         <span translate="no" class="material-symbols-outlined notranslate text-[18px]">send</span>
-        <span>Batch Send Digital Releases</span>
+        <span>{{ 'Batch Send Digital Releases' | t }}</span>
       </button>
 
       @if (generatedLinks().length > 0) {
@@ -559,14 +559,14 @@
         <div class="flex flex-col">
           <div class="flex items-center gap-2">
             <h2 class="text-headline-sm text-on-surface">
-              9:16 Top-Performing Deliverable Assets
+              {{ '9:16 Top-Performing Deliverable Assets' | t }}
             </h2>
             <span class="rounded-full bg-surface-container px-2 py-0.5 font-data-mono text-label-sm text-tertiary">
-              Real-Time Pulse
+              {{ 'Real-Time Pulse' | t }}
             </span>
           </div>
           <p class="text-body-sm text-outline">
-            Real-time engagement telemetry on vertical video deliverables
+            {{ 'Real-time engagement telemetry on vertical video deliverables' | t }}
           </p>
         </div>
       </div>

@@ -37,7 +37,7 @@
           <a
             [routerLink]="item.route"
             (click)="closeSidebar()"
-            [title]="item.label"
+            [title]="item.label | t"
             [routerLinkActive]="
               item.noActive ? [] : 'bg-surface-high text-primary font-bold shadow-[inset_0_0_12px_rgba(77,142,255,0.15)]'
             "
@@ -46,7 +46,7 @@
           >
             <div class="flex items-center gap-space-sm">
               <span translate="no" class="material-symbols-outlined notranslate text-[20px]">{{ item.icon }}</span>
-              <span class="text-body-md font-medium" [class.lg:hidden]="sidebarCollapsed()">{{ item.label }}</span>
+              <span class="text-body-md font-medium" [class.lg:hidden]="sidebarCollapsed()">{{ item.label | t }}</span>
             </div>
           </a>
         }
@@ -64,13 +64,13 @@
       <div class="flex items-center gap-1.5 text-outline">
         <span translate="no" class="material-symbols-outlined notranslate text-[14px] text-primary">group</span>
         <span class="text-label-sm font-medium">{{ creatorCount() ?? '—' }}</span>
-        <span class="text-[10px] uppercase tracking-wider">creators</span>
+        <span class="text-[10px] uppercase tracking-wider">{{ 'creators' | t }}</span>
       </div>
       <span class="h-3 w-px bg-outline-variant/30"></span>
       <div class="flex items-center gap-1.5 text-outline">
         <span translate="no" class="material-symbols-outlined notranslate text-[14px] text-tertiary">campaign</span>
         <span class="text-label-sm font-medium">{{ campaignContext.campaigns().length || '—' }}</span>
-        <span class="text-[10px] uppercase tracking-wider">campaigns</span>
+        <span class="text-[10px] uppercase tracking-wider">{{ 'campaigns' | t }}</span>
       </div>
     </div>
   </div>
@@ -127,7 +127,7 @@
         <input
           type="text"
           class="h-9 w-full rounded-lg bg-surface-lowest pl-9 pr-9 text-body-sm text-on-surface transition-all placeholder:text-outline focus:bg-surface-container focus:text-on-surface focus:outline-none sm:pr-12"
-          placeholder="Search…"
+          [placeholder]="'Search…' | t"
         />
         <kbd
           class="absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded bg-surface-container px-1.5 py-0.5 font-data-mono text-label-sm text-outline sm:block"
@@ -138,7 +138,7 @@
       <!-- Global campaign selector — scopes Dashboard / Kanban / Analytics -->
       <label
         class="hidden cursor-pointer items-center gap-2 rounded-lg bg-surface-lowest px-space-sm py-1 transition-colors hover:bg-surface-container md:flex"
-        title="Scope data screens by campaign"
+        [title]="'Scope data screens by campaign' | t"
       >
         <span translate="no" class="material-symbols-outlined notranslate text-[18px] text-primary">bolt</span>
         <select
@@ -146,7 +146,7 @@
           (change)="campaignContext.setSelected($any($event.target).value)"
           class="max-w-[190px] cursor-pointer truncate bg-transparent text-body-sm font-medium text-on-surface focus:outline-none"
         >
-          <option value="all">All Campaigns</option>
+          <option value="all">{{ 'All Campaigns' | t }}</option>
           @for (c of campaignContext.campaigns(); track c.id) {
             <option [value]="c.id">{{ c.name }}</option>
           }
@@ -155,12 +155,36 @@
     </div>
 
     <div class="flex shrink-0 items-center gap-space-sm md:gap-space-md">
+      <!-- Language switcher (EN / TR) -->
+      <div
+        class="flex items-center rounded-lg bg-surface-lowest p-0.5 text-label-sm font-semibold"
+        role="group"
+        aria-label="Language"
+      >
+        <button
+          type="button"
+          (click)="i18n.setLang('en')"
+          class="rounded-md px-2 py-1 transition-colors"
+          [class]="i18n.lang() === 'en' ? 'bg-primary-container text-on-primary-container' : 'text-outline hover:text-on-surface'"
+        >
+          EN
+        </button>
+        <button
+          type="button"
+          (click)="i18n.setLang('tr')"
+          class="rounded-md px-2 py-1 transition-colors"
+          [class]="i18n.lang() === 'tr' ? 'bg-primary-container text-on-primary-container' : 'text-outline hover:text-on-surface'"
+        >
+          TR
+        </button>
+      </div>
+
       <!-- Theme toggle -->
       <button
         type="button"
         (click)="theme.toggle()"
-        [title]="theme.light() ? 'Switch to dark mode' : 'Switch to light mode'"
-        [attr.aria-label]="theme.light() ? 'Switch to dark mode' : 'Switch to light mode'"
+        [title]="(theme.light() ? 'Switch to dark mode' : 'Switch to light mode') | t"
+        [attr.aria-label]="(theme.light() ? 'Switch to dark mode' : 'Switch to light mode') | t"
         class="rounded-lg p-2 text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
       >
         <span translate="no" class="material-symbols-outlined notranslate text-[20px]">{{
@@ -209,7 +233,7 @@
               class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-body-sm text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
             >
               <span translate="no" class="material-symbols-outlined notranslate text-[18px] text-primary">person</span>
-              Profile
+              {{ 'Profile' | t }}
             </a>
             <a
               routerLink="/settings"
@@ -217,7 +241,7 @@
               class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-body-sm text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
             >
               <span translate="no" class="material-symbols-outlined notranslate text-[18px] text-primary">settings</span>
-              Settings
+              {{ 'Settings' | t }}
             </a>
             <div class="my-1 h-px bg-outline-variant/30"></div>
             <button
@@ -226,7 +250,7 @@
               class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-body-sm text-error transition-colors hover:bg-error/10"
             >
               <span translate="no" class="material-symbols-outlined notranslate text-[18px]">logout</span>
-              Sign out
+              {{ 'Sign Out' | t }}
             </button>
           </div>
         }

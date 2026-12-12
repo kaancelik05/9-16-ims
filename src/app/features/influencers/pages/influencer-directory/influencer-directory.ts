@@ -16,6 +16,7 @@ import { supabase } from '../../../../core/supabase/supabase-client';
 import { compactCount, sourceLabel } from '../../../../shared/utils/format';
 import { CreatorCard, DEMO_CREATORS } from './directory-demo';
 import { BrandLogo, type BrandPlatform } from '../../../../shared/ui/brand-logo';
+import { TranslatePipe } from '../../../../shared/pipes/t.pipe';
 
 /** Glow accents cycled across live rows (Tailwind v4 literal strings). */
 const GLOWS = [
@@ -40,7 +41,7 @@ const GLOWS = [
 @Component({
   selector: 'app-influencer-directory',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, AddInfluencerModal, BrandLogo],
+  imports: [RouterLink, AddInfluencerModal, BrandLogo, TranslatePipe],
   templateUrl: './influencer-directory.html',
   host: { class: 'block' },
 })

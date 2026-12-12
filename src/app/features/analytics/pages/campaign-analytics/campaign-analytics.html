@@ -3,31 +3,31 @@
   <div class="flex flex-col gap-space-sm">
     <div class="flex flex-wrap items-center justify-between gap-space-sm">
       <nav class="flex items-center gap-2 text-body-sm text-outline">
-        <span class="cursor-pointer transition-colors hover:text-on-surface">Campaign Management</span>
+        <span class="cursor-pointer transition-colors hover:text-on-surface">{{ 'Campaign Management' | t }}</span>
         <span translate="no" class="material-symbols-outlined notranslate text-[14px]">chevron_right</span>
         <span class="cursor-pointer transition-colors hover:text-on-surface">Nike Summer Launch 2026</span>
         <span translate="no" class="material-symbols-outlined notranslate text-[14px]">chevron_right</span>
-        <span class="font-medium text-primary">Content Performance &amp; Analytics</span>
+        <span class="font-medium text-primary">{{ 'Content Performance & Analytics' | t }}</span>
       </nav>
     </div>
 
     <div class="flex flex-col gap-space-md pt-space-xs xl:flex-row xl:items-center xl:justify-between">
       <div>
         <h1 class="text-headline-lg font-bold tracking-tight text-on-surface">
-          Campaign Content Performance &amp; Analytics
+          {{ 'Campaign Content Performance & Analytics' | t }}
         </h1>
         <p class="mt-0.5 text-body-md text-on-surface-variant">
-          Live 9:16 deliverable performance and benchmarks.
+          {{ 'Live 9:16 deliverable performance and benchmarks.' | t }}
         </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
-          class="flex items-center gap-1.5 rounded-lg bg-primary-container px-3.5 py-2 text-label-md text-on-primary-container shadow-md transition-all hover:bg-primary hover:text-on-primary"
+          class="flex items-center gap-1.5 rounded-lg bg-primary-container px-3.5 py-2 text-label-md text-on-primary-container shadow-md transition-all hover:bg-primary-strong"
         >
           <span translate="no" class="material-symbols-outlined notranslate text-[18px]">download</span>
-          <span>Export PDF Report</span>
+          <span>{{ 'Export PDF Report' | t }}</span>
         </button>
       </div>
     </div>

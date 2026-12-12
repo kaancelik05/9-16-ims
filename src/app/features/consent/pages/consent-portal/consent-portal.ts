@@ -1,6 +1,13 @@
-import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 
+import { I18nService } from '../../../../core/i18n/i18n.service';
+import {
+  PlatformOAuthState,
+  SocialPerformanceService,
+} from '../../../../core/social/social-performance.service';
 import { supabase } from '../../../../core/supabase/supabase-client';
+import { PlatformType } from '../../../../shared/models/domain.models';
+import { TranslatePipe } from '../../../../shared/pipes/t.pipe';
 import { BrandLogo, type BrandPlatform } from '../../../../shared/ui/brand-logo';
 import { Logo } from '../../../../shared/ui/logo';
 
@@ -8,6 +15,7 @@ interface ConsentContext {
   ok: boolean;
   name: string;
   handle: string;
+  influencerId?: string | null;
 }
 
 /**
@@ -27,11 +35,14 @@ interface ConsentContext {
 @Component({
   selector: 'app-consent-portal',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BrandLogo, Logo],
+  imports: [BrandLogo, Logo, TranslatePipe],
   templateUrl: './consent-portal.html',
   host: { class: 'block' },
 })
 export class ConsentPortal {
+  private readonly social = inject(SocialPerformanceService);
+  protected readonly i18n = inject(I18nService);
+
   /** Bound from ?token= via withComponentInputBinding. */
   readonly token = input<string | null>(null);
 
@@ -39,6 +50,7 @@ export class ConsentPortal {
     ok: true,
     name: 'Maya Lin',
     handle: '@maya.lifestyle',
+    influencerId: null,
   });
 
   /** Set when the token is invalid, expired or already used. */
@@ -52,8 +64,27 @@ export class ConsentPortal {
   protected readonly notificationsOn = signal(true);
   protected readonly grantState = signal<'idle' | 'authorizing' | 'connected'>('idle');
 
+  /** Snapchat self-report inputs (partner-gated API fallback). */
+  protected readonly snapFollowers = signal('140000');
+  protected readonly snapStoryViews = signal('28000');
+  protected readonly snapSaved = signal(false);
+
   /** Brand logos for the connected-channel chips. */
   protected readonly platforms: BrandPlatform[] = ['instagram', 'tiktok', 'youtube'];
+
+  protected readonly oauthPlatforms: { key: PlatformType; label: string; scopeNote: string }[] = [
+    { key: 'instagram', label: 'Instagram', scopeNote: 'instagram_basic · instagram_manage_insights' },
+    { key: 'tiktok', label: 'TikTok', scopeNote: 'user.info.stats · video.list' },
+    { key: 'youtube', label: 'YouTube', scopeNote: 'youtube.readonly · yt-analytics.readonly' },
+  ];
+
+  protected readonly creatorKey = computed(
+    () => this.context().influencerId ?? this.context().handle ?? '@creator',
+  );
+
+  protected readonly connections = computed(() =>
+    this.social.getConnectionsForCreator(this.creatorKey(), this.context().handle),
+  );
 
   constructor() {
     const token = this.token();
@@ -77,6 +108,7 @@ export class ConsentPortal {
           ok: true,
           name: ctx.name ?? ctx.influencer_name ?? 'Creator',
           handle: ctx.handle ?? '—',
+          influencerId: (ctx as { influencer_id?: string }).influencer_id ?? null,
         });
       } else {
         this.tokenError.set(
@@ -136,6 +168,31 @@ export class ConsentPortal {
       this.grantState.set('idle');
       this.grantError.set('Connection to the agency backend failed. Please try again.');
     }
+  }
+
+  protected connectionOf(platform: PlatformType): PlatformOAuthState {
+    return this.connections()[platform];
+  }
+
+  protected async connectOAuth(platform: PlatformType): Promise<void> {
+    await this.social.connectPlatformMock(
+      this.creatorKey(),
+      platform,
+      this.context().handle,
+      this.context().influencerId,
+    );
+  }
+
+  protected saveSnapchat(): void {
+    const followers = Number(this.snapFollowers()) || 0;
+    const storyViews = Number(this.snapStoryViews()) || 0;
+    this.social.saveSnapchatDeclaration(
+      this.creatorKey(),
+      followers,
+      storyViews,
+      this.context().handle,
+    );
+    this.snapSaved.set(true);
   }
 
   protected initials(): string {

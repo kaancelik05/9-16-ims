@@ -10,7 +10,12 @@
 
 import { json, corsHeaders } from '../_shared/cors.ts';
 import { serviceClient } from '../_shared/supabase.ts';
-import { asanaFetch, mapSectionToStage } from '../_shared/asana.ts';
+import {
+  asanaFetch,
+  CANONICAL_STAGE_SECTIONS,
+  CampaignStage,
+  mapSectionToStage,
+} from '../_shared/asana.ts';
 import { requireAgencyMember, requireWriteRole } from '../_shared/auth.ts';
 import { ingestTask } from '../_shared/ingest.ts';
 
@@ -88,10 +93,14 @@ async function moveTaskStage(taskId: string, stage: string): Promise<'section' |
 
 interface ProxyBody {
   action: string;
+  pat?: string;
   workspaceId?: string;
   projectId?: string;
   taskId?: string;
   webhookId?: string;
+  campaignId?: string;
+  campaignName?: string;
+  createMissingSections?: boolean;
   text?: string;
   payload?: {
     projectId?: string;
@@ -120,12 +129,23 @@ Deno.serve(async (req: Request) => {
     // verifies the caller is real agency staff before touching Asana.
     const profile = await requireAgencyMember(req.headers.get('authorization'));
 
+    const adminOnlyActions = [
+      'validate-pat',
+      'list-workspaces',
+      'inspect-board',
+      'provision-board',
+      'disconnect-board',
+      'create-webhook',
+      'delete-webhook',
+    ];
+    if (adminOnlyActions.includes(body.action) && profile.role !== 'admin') {
+      throw new Error('Only admin users can configure Asana board integrations');
+    }
+
     const mutationActions = [
       'create-task',
       'update-task',
       'add-comment',
-      'create-webhook',
-      'delete-webhook',
       'set-approval',
       'move-stage',
       'sync-project',
@@ -143,14 +163,229 @@ Deno.serve(async (req: Request) => {
         break;
       }
 
+      case 'validate-pat': {
+        const [me, ws] = await Promise.all([
+          asanaFetch<{ data: { gid: string; name: string; email?: string } }>(
+            '/users/me',
+            {},
+            body.pat,
+          ),
+          asanaFetch<{ data: { gid: string; name: string }[] }>(
+            '/workspaces?limit=50',
+            {},
+            body.pat,
+          ),
+        ]);
+        result = {
+          user: me.data,
+          workspaces: ws.data ?? [],
+          latencyMs: Date.now() - started,
+        };
+        break;
+      }
+
+      case 'list-workspaces': {
+        const ws = await asanaFetch<{ data: { gid: string; name: string }[] }>(
+          '/workspaces?limit=50',
+          {},
+          body.pat,
+        );
+        result = ws.data ?? [];
+        break;
+      }
+
       case 'list-projects': {
         const query = body.workspaceId
           ? `?workspace=${body.workspaceId}&archived=false&limit=50`
           : `?archived=false&limit=50`;
         const res = await asanaFetch<{ data: { gid: string; name: string }[] }>(
           `/projects${query}`,
+          {},
+          body.pat,
         );
         result = res.data;
+        break;
+      }
+
+      case 'inspect-board': {
+        if (!body.projectId) throw new Error('projectId is required');
+        const [projRes, secRes] = await Promise.all([
+          asanaFetch<{
+            data: {
+              gid: string;
+              name: string;
+              workspace?: { gid: string; name: string };
+              custom_field_settings?: { custom_field?: { name: string } }[];
+            };
+          }>(
+            `/projects/${body.projectId}?opt_fields=name,workspace.gid,workspace.name,custom_field_settings.custom_field.name`,
+            {},
+            body.pat,
+          ),
+          asanaFetch<{ data: { gid: string; name: string }[] }>(
+            `/projects/${body.projectId}/sections?opt_fields=name&limit=50`,
+            {},
+            body.pat,
+          ),
+        ]);
+        const sections = secRes.data ?? [];
+        const stages = (Object.keys(CANONICAL_STAGE_SECTIONS) as CampaignStage[]).map((stage) => {
+          const match = sections.find((s) => mapSectionToStage(s.name) === stage);
+          return {
+            stage,
+            canonicalName: CANONICAL_STAGE_SECTIONS[stage],
+            matchedSection: match ? match.name : null,
+            matchedGid: match ? match.gid : null,
+          };
+        });
+        const customFields = (projRes.data.custom_field_settings ?? [])
+          .map((s) => s.custom_field?.name)
+          .filter((n): n is string => !!n);
+        result = {
+          project: {
+            gid: projRes.data.gid,
+            name: projRes.data.name,
+            workspaceGid: projRes.data.workspace?.gid ?? null,
+            workspaceName: projRes.data.workspace?.name ?? null,
+          },
+          stages,
+          customFields,
+        };
+        break;
+      }
+
+      case 'provision-board': {
+        if (!body.projectId) throw new Error('projectId is required');
+        const createMissing = body.createMissingSections !== false;
+        const [projRes, secRes] = await Promise.all([
+          asanaFetch<{
+            data: { gid: string; name: string; workspace?: { gid: string; name: string } };
+          }>(`/projects/${body.projectId}?opt_fields=name,workspace.gid,workspace.name`, {}, body.pat),
+          asanaFetch<{ data: { gid: string; name: string }[] }>(
+            `/projects/${body.projectId}/sections?opt_fields=name&limit=50`,
+            {},
+            body.pat,
+          ),
+        ]);
+
+        const existingSections = [...(secRes.data ?? [])];
+        const sectionMap: Record<string, string> = {};
+        let createdSections = 0;
+
+        for (const stage of Object.keys(CANONICAL_STAGE_SECTIONS) as CampaignStage[]) {
+          const match = existingSections.find((s) => mapSectionToStage(s.name) === stage);
+          if (match) {
+            sectionMap[stage] = match.name;
+          } else if (createMissing) {
+            const name = CANONICAL_STAGE_SECTIONS[stage];
+            await asanaFetch(
+              `/projects/${body.projectId}/sections`,
+              { method: 'POST', body: JSON.stringify({ data: { name } }) },
+              body.pat,
+            );
+            sectionMap[stage] = name;
+            createdSections++;
+          }
+        }
+
+        const supabase = serviceClient();
+        let linkedCampaignId = body.campaignId ?? null;
+        if (linkedCampaignId) {
+          await supabase
+            .from('campaigns')
+            .update({ asana_project_gid: body.projectId })
+            .eq('id', linkedCampaignId);
+        } else {
+          const { data: existingCamp } = await supabase
+            .from('campaigns')
+            .select('id')
+            .eq('asana_project_gid', body.projectId)
+            .maybeSingle();
+          if (existingCamp) {
+            linkedCampaignId = existingCamp.id;
+          } else {
+            const { data: createdCamp } = await supabase
+              .from('campaigns')
+              .insert({
+                name: body.campaignName?.trim() || projRes.data.name,
+                status: 'active',
+                asana_project_gid: body.projectId,
+                created_by: profile.id,
+              })
+              .select('id')
+              .single();
+            linkedCampaignId = createdCamp?.id ?? null;
+          }
+        }
+
+        const { data: connRow, error: connErr } = await supabase
+          .from('asana_connections')
+          .upsert(
+            {
+              project_gid: body.projectId,
+              project_name: projRes.data.name,
+              workspace_gid: projRes.data.workspace?.gid ?? body.workspaceId ?? null,
+              workspace_name: projRes.data.workspace?.name ?? null,
+              section_map: sectionMap,
+              status: 'connected',
+              last_sync_at: new Date().toISOString(),
+            },
+            { onConflict: 'project_gid' },
+          )
+          .select('id')
+          .single();
+        if (connErr) throw new Error(connErr.message);
+
+        if (body.pat?.trim() && connRow?.id) {
+          await supabase.from('asana_connection_secrets').upsert({
+            connection_id: connRow.id,
+            pat_token: body.pat.trim(),
+            updated_by: profile.id,
+            updated_at: new Date().toISOString(),
+          });
+        }
+
+        // Best-effort initial sync of existing tasks on the board.
+        const tasksRes = await asanaFetch<{ data: { gid: string }[] }>(
+          `/projects/${body.projectId}/tasks?limit=100`,
+          {},
+          body.pat,
+        );
+        let upserted = 0;
+        for (const t of tasksRes.data ?? []) {
+          const outcome = await ingestTask(t.gid, 'provision-board', started);
+          if (outcome === 'upserted') upserted++;
+        }
+
+        result = {
+          connectionId: connRow?.id ?? null,
+          projectGid: body.projectId,
+          projectName: projRes.data.name,
+          campaignId: linkedCampaignId,
+          createdSections,
+          sectionMap,
+          syncedTasks: upserted,
+        };
+        break;
+      }
+
+      case 'disconnect-board': {
+        if (!body.projectId) throw new Error('projectId is required');
+        const supabase = serviceClient();
+        const { data: conn } = await supabase
+          .from('asana_connections')
+          .select('id, webhook_id')
+          .eq('project_gid', body.projectId)
+          .maybeSingle();
+        if (conn?.webhook_id) {
+          await asanaFetch(`/webhooks/${conn.webhook_id}`, { method: 'DELETE' }).catch(() => null);
+        }
+        await supabase.from('asana_connections').delete().eq('project_gid', body.projectId);
+        await supabase
+          .from('campaigns')
+          .update({ asana_project_gid: null })
+          .eq('asana_project_gid', body.projectId);
+        result = { disconnected: true, projectId: body.projectId };
         break;
       }
 
@@ -465,7 +700,7 @@ Deno.serve(async (req: Request) => {
       'Missing authorization header',
       'Invalid session',
       'No agency profile for this user',
-    ].includes(message) || message.startsWith('Only admin/manager');
+    ].includes(message) || message.startsWith('Only admin');
     return json({ data: null, error: message }, isAuthError ? 403 : 502);
   }
 });

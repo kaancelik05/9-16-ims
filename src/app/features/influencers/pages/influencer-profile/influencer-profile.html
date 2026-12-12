@@ -9,7 +9,7 @@
           >error</span
         >
         <div>
-          <p class="text-title-sm font-semibold text-on-surface">Creator not found</p>
+          <p class="text-title-sm font-semibold text-on-surface">{{ 'Creator not found' | t }}</p>
           <p class="text-label-sm text-on-surface-variant">
             No roster entry with id <span class="font-data-mono">{{ id() }}</span>.
           </p>
@@ -19,7 +19,7 @@
         routerLink="/influencers"
         class="rounded-lg bg-surface-high px-3 py-2 text-label-md font-semibold text-on-surface shadow-sm transition-all hover:bg-surface-container"
       >
-        Back to Directory
+        {{ 'Back to Directory' | t }}
       </a>
     </div>
   }
@@ -27,16 +27,16 @@
   <!-- ── 1. Breadcrumb & executive actions ──────────────────────── -->
   <div class="flex flex-col justify-between gap-space-md lg:flex-row lg:items-center">
     <div class="flex flex-wrap items-center gap-space-xs text-label-md text-outline">
-      <a routerLink="/influencers" class="transition-colors hover:text-on-surface">Directory</a>
+      <a routerLink="/influencers" class="transition-colors hover:text-on-surface">{{ 'Directory' | t }}</a>
       <span translate="no" class="material-symbols-outlined notranslate text-[14px]">chevron_right</span>
-      <a routerLink="/influencers" class="transition-colors hover:text-on-surface">Influencers</a>
+      <a routerLink="/influencers" class="transition-colors hover:text-on-surface">{{ 'Influencers' | t }}</a>
       <span translate="no" class="material-symbols-outlined notranslate text-[14px]">chevron_right</span>
       <span class="font-semibold text-on-surface">{{ profile().name }}</span>
       <span class="font-data-mono text-primary">({{ profile().handle }})</span>
       <span translate="no" class="material-symbols-outlined notranslate text-[14px]">chevron_right</span>
       <span class="flex items-center gap-1 font-semibold text-tertiary">
         <span class="h-1.5 w-1.5 rounded-full bg-tertiary"></span>
-        Profile &amp; Safety Audit
+        {{ 'Profile & Safety Audit' | t }}
       </span>
     </div>
 
@@ -46,14 +46,14 @@
         (click)="exportMediaKit()"
         [disabled]="exporting()"
         title="Download this creator's media kit as PDF"
-        class="flex items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-body-md font-semibold text-on-primary-container shadow-[0_4px_16px_rgba(77,142,255,0.25)] transition-all hover:bg-primary hover:text-on-primary disabled:opacity-50"
+        class="flex items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-body-md font-semibold text-on-primary-container shadow-[0_4px_16px_rgba(77,142,255,0.25)] transition-all hover:bg-primary-strong disabled:opacity-50"
       >
         @if (exporting()) {
           <span translate="no" class="material-symbols-outlined notranslate text-[18px] animate-spin">progress_activity</span>
-          <span>Preparing…</span>
+          <span>{{ 'Preparing…' | t }}</span>
         } @else {
           <span translate="no" class="material-symbols-outlined notranslate text-[18px]">download</span>
-          <span>Media Kit (PDF)</span>
+          <span>{{ 'Media Kit (PDF)' | t }}</span>
         }
       </button>
     </div>
@@ -420,7 +420,7 @@
           <span translate="no" class="material-symbols-outlined notranslate text-[22px]">assignment</span>
         </div>
         <h3 class="text-headline-sm font-bold text-on-surface">
-          Active Asana Integration &amp; Deliverable Pipeline
+          {{ 'Active Asana Integration & Deliverable Pipeline' | t }}
         </h3>
       </div>
 
@@ -432,7 +432,7 @@
             [value]="selectedCampaign()"
             (change)="selectedCampaign.set(campSel.value)"
           >
-            @for (option of profile().campaigns; track option) {
+            @for (option of campaignOptions(); track option) {
               <option [value]="option" [selected]="option === selectedCampaign()">{{ option }}</option>
             }
           </select>
@@ -444,13 +444,37 @@
         </div>
         <button
           type="button"
-          class="flex h-9 items-center gap-1 rounded-lg bg-primary-container px-3.5 text-label-md text-on-primary-container transition-colors hover:bg-primary"
+          (click)="assignToCampaign()"
+          [disabled]="assigning()"
+          class="flex h-9 items-center gap-1 rounded-lg bg-primary-container px-3.5 text-label-md text-on-primary-container transition-colors hover:bg-primary-strong disabled:opacity-60"
         >
           <span translate="no" class="material-symbols-outlined notranslate text-[16px]">add</span>
-          <span>Assign</span>
+          <span>{{ (assigning() ? 'Assigning…' : 'Assign') | t }}</span>
         </button>
       </div>
     </div>
+
+    @if (assignNotice() || consentLink()) {
+      <div class="flex flex-col gap-2 rounded-xl border border-primary/25 bg-primary/5 p-3.5 text-body-sm">
+        @if (assignNotice()) {
+          <p class="font-medium text-on-surface">{{ assignNotice() }}</p>
+        }
+        @if (consentLink(); as url) {
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-lowest px-3 py-2">
+            <span class="truncate font-data-mono text-label-sm text-primary">{{ url }}</span>
+            <a
+              [href]="url"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center gap-1 rounded-md bg-primary-container px-2.5 py-1 text-label-sm font-semibold text-on-primary-container hover:bg-primary-strong"
+            >
+              <span>{{ 'Open Consent Portal' | t }}</span>
+              <span translate="no" class="material-symbols-outlined notranslate text-[14px]">open_in_new</span>
+            </a>
+          </div>
+        }
+      </div>
+    }
 
     <!-- Active task card -->
     <div
@@ -485,14 +509,14 @@
           class="flex items-center gap-1 rounded-lg bg-surface-container px-3 py-2 text-label-md text-on-surface transition-colors hover:bg-surface-high"
         >
           <span translate="no" class="material-symbols-outlined notranslate text-[16px]">open_in_new</span>
-          <span>Open in Asana</span>
+          <span>{{ 'Open in Asana' | t }}</span>
         </button>
         <button
           type="button"
           class="flex items-center gap-1 rounded-lg bg-tertiary-container/20 px-3.5 py-2 text-label-md text-tertiary transition-colors hover:bg-tertiary hover:text-on-tertiary"
         >
           <span translate="no" class="material-symbols-outlined notranslate text-[16px]">check</span>
-          <span>Approve Concept</span>
+          <span>{{ 'Approve Concept' | t }}</span>
         </button>
       </div>
     </div>

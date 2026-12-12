@@ -4,14 +4,14 @@
     <!-- Breadcrumb & operational indicators -->
     <div class="flex flex-wrap items-center justify-between gap-space-md">
       <div class="flex flex-wrap items-center gap-2 text-label-sm text-outline">
-        <span class="cursor-pointer transition-colors hover:text-primary">Campaign Management</span>
+        <span class="cursor-pointer transition-colors hover:text-primary">{{ 'Campaign Management' | t }}</span>
         <span translate="no" class="material-symbols-outlined notranslate text-[14px]">chevron_right</span>
         <span class="cursor-pointer text-on-surface transition-colors hover:text-primary">
           Summer Hype '25
         </span>
         <span translate="no" class="material-symbols-outlined notranslate text-[14px]">chevron_right</span>
         <span class="font-data-mono font-semibold text-primary">
-          Asana Sync Pipeline &amp; Delivery Board
+          {{ 'Asana Sync Pipeline & Delivery Board' | t }}
         </span>
       </div>
 
@@ -22,7 +22,7 @@
             <span class="relative inline-flex h-2 w-2 rounded-full bg-tertiary"></span>
           </span>
           <span class="text-label-sm font-semibold text-on-surface">
-            Asana Engine: Bidirectional WebSocket Connected
+            {{ 'Asana Engine: Bidirectional WebSocket Connected' | t }}
           </span>
         </div>
         <div
@@ -42,10 +42,10 @@
     <div class="flex flex-col gap-space-md pb-space-xs lg:flex-row lg:items-center lg:justify-between">
       <div class="flex flex-col">
         <h1 class="text-headline-lg tracking-tight text-on-surface">
-          Campaign Workflow
+          {{ 'Campaign Workflow' | t }}
         </h1>
         <p class="text-body-md text-on-surface-variant">
-          Bidirectional multi-stage orchestration with agency Asana workspace
+          {{ 'Bidirectional multi-stage orchestration with agency Asana workspace' | t }}
         </p>
       </div>
 
@@ -54,7 +54,7 @@
           type="button"
           (click)="forceSync()"
           [disabled]="syncState() !== 'idle'"
-          class="flex items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-label-md text-on-primary-container shadow-md transition-all hover:bg-primary hover:text-on-primary active:scale-95 disabled:pointer-events-none disabled:opacity-75"
+          class="flex items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-label-md text-on-primary-container shadow-md transition-all hover:bg-primary-strong active:scale-95 disabled:pointer-events-none disabled:opacity-75"
         >
           <span
             translate="no"
@@ -63,7 +63,7 @@
             >sync</span
           >
           <span>{{
-            syncState() === 'syncing' ? 'Syncing Workspace...' : syncState() === 'synced' ? 'Synced with Asana!' : 'Force Sync Asana'
+            (syncState() === 'syncing' ? 'Syncing Workspace...' : syncState() === 'synced' ? 'Synced with Asana!' : 'Force Sync Asana') | t
           }}</span>
         </button>
         <a
@@ -73,7 +73,7 @@
           class="flex items-center gap-2 rounded-lg bg-surface-high px-3.5 py-2 text-label-md text-on-surface shadow-sm transition-all hover:bg-surface-bright hover:text-primary"
         >
           <span translate="no" class="material-symbols-outlined notranslate text-[18px] text-[#F06A6A]">hub</span>
-          <span>Open Asana Project Board</span>
+          <span>{{ 'Open Asana Project Board' | t }}</span>
           <span translate="no" class="material-symbols-outlined notranslate text-[16px] text-outline">open_in_new</span>
         </a>
       </div>
@@ -545,6 +545,171 @@
           </div>
         </div>
 
+        <!-- Published Post & Social Performance Tracking -->
+        <div class="flex flex-col gap-3 rounded-xl border border-outline-variant/30 bg-surface-lowest p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span translate="no" class="material-symbols-outlined notranslate text-[18px] text-primary">monitoring</span>
+              <span class="text-label-md font-bold text-on-surface">{{ 'Published Post & Social Performance' | t }}</span>
+            </div>
+            <div class="flex items-center gap-1 rounded-lg bg-surface-container p-0.5 text-label-sm">
+              <button
+                type="button"
+                (click)="trackingTab.set('post_url')"
+                class="rounded-md px-2.5 py-1 font-semibold transition-colors"
+                [class]="trackingTab() === 'post_url' ? 'bg-primary-container text-on-primary-container' : 'text-outline hover:text-on-surface'"
+              >
+                {{ 'Post URL / ID' | t }}
+              </button>
+              <button
+                type="button"
+                (click)="trackingTab.set('ig_story')"
+                class="rounded-md px-2.5 py-1 font-semibold transition-colors"
+                [class]="trackingTab() === 'ig_story' ? 'bg-primary-container text-on-primary-container' : 'text-outline hover:text-on-surface'"
+              >
+                {{ 'IG Story (24h)' | t }}
+              </button>
+              <button
+                type="button"
+                (click)="trackingTab.set('snapchat_manual')"
+                class="rounded-md px-2.5 py-1 font-semibold transition-colors"
+                [class]="trackingTab() === 'snapchat_manual' ? 'bg-primary-container text-on-primary-container' : 'text-outline hover:text-on-surface'"
+              >
+                {{ 'Snapchat Manual' | t }}
+              </button>
+            </div>
+          </div>
+
+          @if (trackingTab() === 'post_url') {
+            <div class="flex flex-col gap-2 sm:flex-row">
+              <input
+                type="text"
+                [value]="postUrlInput()"
+                (input)="postUrlInput.set($any($event.target).value)"
+                placeholder="Paste IG Reel/Post, TikTok, or YouTube Shorts URL (or Post ID)..."
+                class="h-9 flex-1 rounded-lg border border-outline-variant/30 bg-surface-container px-3 text-body-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
+              />
+              <button
+                type="button"
+                (click)="linkAndSyncPostUrl()"
+                [disabled]="syncingPost()"
+                class="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-primary-container px-3.5 text-label-md font-semibold text-on-primary-container transition-colors hover:bg-primary-strong disabled:opacity-60"
+              >
+                <span translate="no" class="material-symbols-outlined notranslate text-[16px]" [class.animate-spin]="syncingPost()">sync</span>
+                <span>{{ (syncingPost() ? 'Syncing…' : 'Link & Sync') | t }}</span>
+              </button>
+            </div>
+            @if (trackError()) {
+              <p class="text-label-sm font-medium text-error">{{ trackError() }}</p>
+            }
+          } @else if (trackingTab() === 'ig_story') {
+            <div class="flex flex-col gap-2">
+              <p class="text-label-sm text-outline">
+                Instagram Stories have no permanent URL. Select an active 24h story via OAuth to capture hourly snapshots:
+              </p>
+              @for (story of activeStories(); track story.id) {
+                <div class="flex items-center justify-between gap-2 rounded-lg bg-surface-container px-3 py-2">
+                  <div class="min-w-0">
+                    <div class="truncate text-body-sm font-semibold text-on-surface">{{ story.caption }}</div>
+                    <div class="font-data-mono text-label-sm text-outline">
+                      {{ compactCount(story.views) }} views · {{ story.swipeUps }} swipe-ups · expires in {{ story.expiresInHours }}h
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    (click)="trackActiveStory(story)"
+                    [disabled]="syncingPost()"
+                    class="shrink-0 rounded-lg bg-primary-container px-3 py-1.5 text-label-sm font-semibold text-on-primary-container hover:bg-primary-strong disabled:opacity-60"
+                  >
+                    Track Story
+                  </button>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="flex flex-col gap-2">
+              <p class="text-label-sm text-outline">
+                Snapchat Creator API is partner-gated. Log creator-reported or screenshot-verified metrics:
+              </p>
+              <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <label class="text-label-sm text-outline">
+                  Views
+                  <input type="number" [value]="snapViews()" (input)="snapViews.set($any($event.target).value)" class="mt-1 w-full rounded-lg border border-outline-variant/30 bg-surface-container px-2.5 py-1.5 text-body-sm text-on-surface" />
+                </label>
+                <label class="text-label-sm text-outline">
+                  Reach
+                  <input type="number" [value]="snapReach()" (input)="snapReach.set($any($event.target).value)" class="mt-1 w-full rounded-lg border border-outline-variant/30 bg-surface-container px-2.5 py-1.5 text-body-sm text-on-surface" />
+                </label>
+                <label class="text-label-sm text-outline">
+                  Swipe-Ups
+                  <input type="number" [value]="snapSwipeUps()" (input)="snapSwipeUps.set($any($event.target).value)" class="mt-1 w-full rounded-lg border border-outline-variant/30 bg-surface-container px-2.5 py-1.5 text-body-sm text-on-surface" />
+                </label>
+                <label class="text-label-sm text-outline">
+                  Likes
+                  <input type="number" [value]="snapLikes()" (input)="snapLikes.set($any($event.target).value)" class="mt-1 w-full rounded-lg border border-outline-variant/30 bg-surface-container px-2.5 py-1.5 text-body-sm text-on-surface" />
+                </label>
+              </div>
+              <button
+                type="button"
+                (click)="saveSnapchatManual()"
+                [disabled]="syncingPost()"
+                class="self-end rounded-lg bg-primary-container px-3.5 py-1.5 text-label-sm font-semibold text-on-primary-container hover:bg-primary-strong"
+              >
+                Save Snapchat Report
+              </button>
+            </div>
+          }
+
+          @if (trackedAsset(); as asset) {
+            <div class="mt-1 flex flex-col gap-2 rounded-lg border border-tertiary/30 bg-tertiary-container/10 p-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-label-sm">
+                  <span class="rounded bg-tertiary/20 px-2 py-0.5 font-semibold uppercase text-tertiary">{{ asset.source }}</span>
+                  <span class="font-data-mono text-on-surface-variant">{{ asset.syncIntervalLabel }}</span>
+                  <span class="text-outline">· {{ asset.snapshots.length }} snapshot(s) · {{ timeAgo(asset.lastSyncedAt) }}</span>
+                </div>
+                @if (asset.trackingType !== 'snapchat_manual') {
+                  <button
+                    type="button"
+                    (click)="syncTrackedNow()"
+                    [disabled]="syncingPost()"
+                    class="inline-flex items-center gap-1 rounded-md bg-surface-container px-2.5 py-1 text-label-sm font-semibold text-on-surface hover:bg-surface-high"
+                  >
+                    <span translate="no" class="material-symbols-outlined notranslate text-[14px]" [class.animate-spin]="syncingPost()">refresh</span>
+                    <span>{{ 'Sync Now' | t }}</span>
+                  </button>
+                }
+              </div>
+              <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                <div class="rounded bg-surface-lowest p-2">
+                  <div class="text-[10px] uppercase text-outline">Views</div>
+                  <div class="font-data-mono text-body-sm font-bold text-on-surface">{{ compactCount(asset.metrics.views) }}</div>
+                </div>
+                <div class="rounded bg-surface-lowest p-2">
+                  <div class="text-[10px] uppercase text-outline">Reach</div>
+                  <div class="font-data-mono text-body-sm font-bold text-on-surface">{{ compactCount(asset.metrics.reach) }}</div>
+                </div>
+                <div class="rounded bg-surface-lowest p-2">
+                  <div class="text-[10px] uppercase text-outline">Likes</div>
+                  <div class="font-data-mono text-body-sm font-bold text-on-surface">{{ compactCount(asset.metrics.likes) }}</div>
+                </div>
+                <div class="rounded bg-surface-lowest p-2">
+                  <div class="text-[10px] uppercase text-outline">Comments</div>
+                  <div class="font-data-mono text-body-sm font-bold text-on-surface">{{ compactCount(asset.metrics.comments) }}</div>
+                </div>
+                <div class="rounded bg-surface-lowest p-2">
+                  <div class="text-[10px] uppercase text-outline">Swipe-Ups</div>
+                  <div class="font-data-mono text-body-sm font-bold text-on-surface">{{ compactCount(asset.metrics.swipeUps) }}</div>
+                </div>
+                <div class="rounded bg-surface-lowest p-2">
+                  <div class="text-[10px] uppercase text-outline">EMV</div>
+                  <div class="font-data-mono text-body-sm font-bold text-tertiary">${{ asset.metrics.emv }}</div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
         <!-- Asana metadata (live rows only) -->
         @if (detail(); as d) {
           <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -664,7 +829,7 @@
           <button
             type="button"
             (click)="openAsana(t)"
-            class="flex items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-body-sm font-semibold text-on-primary-container transition-all hover:bg-primary hover:text-on-primary"
+            class="flex items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-body-sm font-semibold text-on-primary-container transition-all hover:bg-primary-strong"
           >
             <span translate="no" class="material-symbols-outlined notranslate text-[18px]">open_in_new</span>
             Open in Asana

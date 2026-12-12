@@ -5,6 +5,7 @@ import { AssetRowData, CampaignDataService } from '../../../campaigns/campaign-d
 import { CampaignContextService } from '../../../../core/campaign/campaign-context.service';
 import { compactCount, formatDate } from '../../../../shared/utils/format';
 import { BrandLogo, type BrandPlatform } from '../../../../shared/ui/brand-logo';
+import { TranslatePipe } from '../../../../shared/pipes/t.pipe';
 
 interface PlatformVelocity {
   name: string;
@@ -79,7 +80,7 @@ interface KpiSnapshot {
 @Component({
   selector: 'app-campaign-analytics',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BrandLogo],
+  imports: [BrandLogo, TranslatePipe],
   templateUrl: './campaign-analytics.html',
   host: { class: 'block' },
 })

@@ -4,11 +4,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { Logo } from '../../../shared/ui/logo';
 import { AuthService } from '../../../core/auth/auth.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../shared/pipes/t.pipe';
 import { Button, Icon } from '../../../shared/ui';
 
 @Component({
   selector: 'app-login',
-  imports: [Logo, FormsModule, Button, Icon],
+  imports: [Logo, FormsModule, Button, Icon, TranslatePipe],
   templateUrl: './login.html',
   host: { class: 'block' },
 })
@@ -16,6 +18,7 @@ export class Login {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly email = signal('');
   protected readonly password = signal('');

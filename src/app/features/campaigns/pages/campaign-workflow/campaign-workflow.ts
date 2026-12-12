@@ -8,9 +8,15 @@ import {
 } from '../../campaign-data.service';
 import { AsanaApiService } from '../../../../core/asana/asana-api.service';
 import { CampaignContextService } from '../../../../core/campaign/campaign-context.service';
-import { CampaignStage } from '../../../../shared/models/domain.models';
+import {
+  ActiveIgStory,
+  SocialPerformanceService,
+  TrackedDeliverableAsset,
+} from '../../../../core/social/social-performance.service';
+import { CampaignStage, PlatformType } from '../../../../shared/models/domain.models';
 import { compactCount, formatDate, formatMoney, timeAgo } from '../../../../shared/utils/format';
 import { BrandLogo, type BrandPlatform } from '../../../../shared/ui/brand-logo';
+import { TranslatePipe } from '../../../../shared/pipes/t.pipe';
 
 /** Per-card middle-section payloads — exactly one is present per task. */
 interface TaskNote {
@@ -141,7 +147,7 @@ interface AttachmentRow {
 @Component({
   selector: 'app-campaign-workflow',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BrandLogo],
+  imports: [BrandLogo, TranslatePipe],
   templateUrl: './campaign-workflow.html',
   host: {
     class: 'block',
@@ -152,6 +158,7 @@ export class CampaignWorkflow {
   private readonly data = inject(CampaignDataService);
   private readonly asana = inject(AsanaApiService);
   protected readonly campaignContext = inject(CampaignContextService);
+  private readonly social = inject(SocialPerformanceService);
 
   /* ── Header interactions ─────────────────────────────────────── */
   protected readonly syncState = signal<'idle' | 'syncing' | 'synced'>('idle');
@@ -729,11 +736,41 @@ export class CampaignWorkflow {
   protected readonly attachments = signal<AttachmentRow[]>([]);
   protected readonly detailLoading = signal(false);
 
+  /* ── Social performance tracking (URL / IG Story / Snapchat) ─── */
+  protected readonly trackingTab = signal<'post_url' | 'ig_story' | 'snapchat_manual'>('post_url');
+  protected readonly postUrlInput = signal('');
+  protected readonly selectedPostPlatform = signal<PlatformType>('instagram');
+  protected readonly activeStories = signal<ActiveIgStory[]>([]);
+  protected readonly syncingPost = signal(false);
+  protected readonly trackError = signal<string | null>(null);
+  protected readonly snapViews = signal('64000');
+  protected readonly snapReach = signal('51000');
+  protected readonly snapSwipeUps = signal('1850');
+  protected readonly snapLikes = signal('3400');
+
+  protected readonly trackedAsset = computed<TrackedDeliverableAsset | null>(() => {
+    const t = this.expandedTask();
+    return t ? (this.social.trackedAssets()[t.id] ?? null) : null;
+  });
+
+  protected readonly compactCount = compactCount;
+
   protected openDetail(t: Task): void {
     this.expandedTask.set(t);
     this.detail.set(null);
     this.comments.set([]);
     this.attachments.set([]);
+    this.trackError.set(null);
+    const existing = this.social.trackedAssets()[t.id];
+    this.postUrlInput.set(existing?.postUrl ?? '');
+    this.trackingTab.set(existing?.trackingType ?? 'post_url');
+    this.activeStories.set(this.social.listActiveIgStories(t.creator.handle));
+    if (t.format.brand === 'tiktok' || t.format.brand === 'youtube' || t.format.brand === 'instagram') {
+      this.selectedPostPlatform.set(t.format.brand);
+    } else if (t.format.brand === 'snapchat') {
+      this.selectedPostPlatform.set('snapchat');
+      this.trackingTab.set(existing?.trackingType ?? 'snapchat_manual');
+    }
     if (!t.gid) return; // demo/local card — modal shows card data only
     this.detailLoading.set(true);
     void (async () => {
@@ -747,6 +784,84 @@ export class CampaignWorkflow {
       this.attachments.set(attachments ?? []);
       this.detailLoading.set(false);
     })();
+  }
+
+  protected async linkAndSyncPostUrl(): Promise<void> {
+    const t = this.expandedTask();
+    if (!t || this.syncingPost()) return;
+    const parsed = this.social.parsePostUrl(this.postUrlInput(), this.selectedPostPlatform());
+    if (!parsed) {
+      this.trackError.set('Enter a valid Instagram, TikTok, or YouTube URL (or Post ID).');
+      return;
+    }
+    this.trackError.set(null);
+    this.syncingPost.set(true);
+    try {
+      await this.social.syncDeliverableMetrics({
+        deliverableId: t.id,
+        platform: parsed.platform,
+        trackingType: 'post_url',
+        postUrl: parsed.normalizedUrl,
+        externalPostId: parsed.externalId,
+      });
+    } finally {
+      this.syncingPost.set(false);
+    }
+  }
+
+  protected async trackActiveStory(story: ActiveIgStory): Promise<void> {
+    const t = this.expandedTask();
+    if (!t || this.syncingPost()) return;
+    this.trackError.set(null);
+    this.syncingPost.set(true);
+    try {
+      await this.social.syncDeliverableMetrics({
+        deliverableId: t.id,
+        platform: 'instagram',
+        trackingType: 'ig_story',
+        postUrl: null,
+        externalPostId: story.id,
+        storySeed: story,
+      });
+    } finally {
+      this.syncingPost.set(false);
+    }
+  }
+
+  protected async saveSnapchatManual(): Promise<void> {
+    const t = this.expandedTask();
+    if (!t || this.syncingPost()) return;
+    this.trackError.set(null);
+    this.syncingPost.set(true);
+    try {
+      await this.social.saveManualSnapchatMetrics({
+        deliverableId: t.id,
+        views: Number(this.snapViews()) || 0,
+        reach: Number(this.snapReach()) || 0,
+        swipeUps: Number(this.snapSwipeUps()) || 0,
+        likes: Number(this.snapLikes()) || 0,
+      });
+    } finally {
+      this.syncingPost.set(false);
+    }
+  }
+
+  protected async syncTrackedNow(): Promise<void> {
+    const t = this.expandedTask();
+    const asset = this.trackedAsset();
+    if (!t || !asset || this.syncingPost() || asset.trackingType === 'snapchat_manual') return;
+    this.syncingPost.set(true);
+    try {
+      await this.social.syncDeliverableMetrics({
+        deliverableId: t.id,
+        platform: asset.platform,
+        trackingType: asset.trackingType,
+        postUrl: asset.postUrl,
+        externalPostId: asset.externalPostId ?? t.id,
+      });
+    } finally {
+      this.syncingPost.set(false);
+    }
   }
 
   protected closeDetail(): void {

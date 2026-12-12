@@ -2,20 +2,40 @@
   <div class="pointer-events-none absolute inset-0 glow-top"></div>
   <div class="pointer-events-none absolute -top-32 left-1/2 h-64 w-[640px] -translate-x-1/2 rounded-full bg-primary/10 blur-[120px]"></div>
 
+  <!-- Language switcher -->
+  <div class="absolute right-4 top-4 z-10 flex items-center rounded-lg border border-white/10 bg-black/40 p-0.5 text-xs font-semibold backdrop-blur-md">
+    <button
+      type="button"
+      (click)="i18n.setLang('en')"
+      class="rounded-md px-2.5 py-1 transition-colors"
+      [class]="i18n.lang() === 'en' ? 'bg-primary text-white' : 'text-slate-400 hover:text-white'"
+    >
+      EN
+    </button>
+    <button
+      type="button"
+      (click)="i18n.setLang('tr')"
+      class="rounded-md px-2.5 py-1 transition-colors"
+      [class]="i18n.lang() === 'tr' ? 'bg-primary text-white' : 'text-slate-400 hover:text-white'"
+    >
+      TR
+    </button>
+  </div>
+
   <div class="relative w-full max-w-sm">
     <div class="mb-8 flex flex-col items-center gap-3 text-center">
       <app-logo [width]="36" [height]="27" class="text-white" />
       <div>
         <h1 class="text-lg font-extrabold tracking-tight text-white">IMP</h1>
         <p class="mt-1 text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">
-          Influencer Management Platform
+          {{ 'Influencer Management Platform' | t }}
         </p>
       </div>
     </div>
 
     <form (submit)="submit($event)" class="glass glow-top space-y-4 rounded-xl p-6">
       <div>
-        <label class="field-label" for="email">Work Email</label>
+        <label class="field-label" for="email">{{ 'Work Email' | t }}</label>
         <input
           id="email"
           name="email"
@@ -29,7 +49,7 @@
       </div>
 
       <div>
-        <label class="field-label" for="password">Password</label>
+        <label class="field-label" for="password">{{ 'Password' | t }}</label>
         <input
           id="password"
           name="password"
@@ -64,12 +84,12 @@
         } @else {
           <app-icon name="lock" [size]="14" />
         }
-        {{ loading() ? 'Authenticating…' : 'Sign In to Workspace' }}
+        {{ (loading() ? 'Authenticating…' : 'Sign In to Workspace') | t }}
       </button>
     </form>
 
     <p class="mt-6 text-center text-[10px] font-semibold uppercase tracking-widest text-slate-600">
-      SOC2 Type II · GDPR / CCPA Ready · 256-bit Encryption
+      {{ 'SOC2 Type II · GDPR / CCPA Ready · 256-bit Encryption' | t }}
     </p>
   </div>
 </div>

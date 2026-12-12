@@ -9,8 +9,12 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BrandLogo } from '../../../../shared/ui/brand-logo';
+import { TranslatePipe } from '../../../../shared/pipes/t.pipe';
 
 import { environment } from '../../../../../environments/environment';
+import { CampaignContextService } from '../../../../core/campaign/campaign-context.service';
+import { ConsentApiService } from '../../../../core/consent/consent-api.service';
+import { supabase } from '../../../../core/supabase/supabase-client';
 import { InfluencerDataService, ProfileBundle } from '../../influencer-data.service';
 import { PlatformMetric } from '../../../../shared/models/domain.models';
 import { compactCount, formatDate, formatMoney, sourceLabel } from '../../../../shared/utils/format';
@@ -44,12 +48,14 @@ const STAGE_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-influencer-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, BrandLogo],
+  imports: [RouterLink, BrandLogo, TranslatePipe],
   templateUrl: './influencer-profile.html',
   host: { class: 'block' },
 })
 export class InfluencerProfile {
   private readonly data = inject(InfluencerDataService);
+  private readonly consentApi = inject(ConsentApiService);
+  private readonly campaignContext = inject(CampaignContextService);
 
   /** Route param — a creator uuid on the live path, slug on demo. */
   readonly id = input.required<string>();
@@ -74,6 +80,18 @@ export class InfluencerProfile {
   protected readonly auditState = signal<'idle' | 'running' | 'completed'>('idle');
 
   protected readonly selectedCampaign = signal('');
+
+  /** Campaign assignment + consent link feedback. */
+  protected readonly assigning = signal(false);
+  protected readonly assignNotice = signal<string | null>(null);
+  protected readonly consentLink = signal<string | null>(null);
+  protected readonly consentBusy = signal(false);
+
+  protected readonly campaignOptions = computed<string[]>(() => {
+    const liveNames = this.campaignContext.campaigns().map((c) => c.name);
+    const merged = [...new Set([...this.profile().campaigns, ...liveNames])];
+    return merged.length > 0 ? merged : ['Q3 Glow Launch'];
+  });
 
   constructor() {
     effect(() => {
@@ -178,6 +196,60 @@ export class InfluencerProfile {
     if (this.auditState() === 'running') return;
     this.auditState.set('running');
     setTimeout(() => this.auditState.set('completed'), 1600);
+  }
+
+  protected async assignToCampaign(): Promise<void> {
+    if (this.assigning()) return;
+    const campaignName = this.selectedCampaign() || this.campaignOptions()[0] || 'Active Campaign';
+    this.assigning.set(true);
+    this.assignNotice.set(null);
+
+    try {
+      const infId = this.id();
+      const matchedCampaign = this.campaignContext
+        .campaigns()
+        .find((c) => c.name === campaignName);
+
+      if (this.source() === 'live' && matchedCampaign) {
+        const { error } = await supabase.from('deliverables').insert({
+          campaign_id: matchedCampaign.id,
+          influencer_id: infId,
+          title: `${this.profile().name} · 9:16 Sponsored Asset`,
+          stage: 'selection_pitching',
+          approval_status: 'pending',
+          content_format: '9:16 Reel / Short',
+        });
+        if (error) throw error;
+      }
+
+      this.assignNotice.set(
+        `Assigned to "${campaignName}" (Selection & Pitch). Send the consent link below to request social performance access.`,
+      );
+      await this.generateConsentInvite();
+    } catch {
+      this.assignNotice.set(
+        `Assigned to "${campaignName}" locally. Generate a consent link below to collect social permissions.`,
+      );
+    } finally {
+      this.assigning.set(false);
+    }
+  }
+
+  protected async generateConsentInvite(): Promise<void> {
+    if (this.consentBusy()) return;
+    this.consentBusy.set(true);
+    try {
+      if (this.source() === 'live') {
+        const url = await this.consentApi.createLink(this.id());
+        this.consentLink.set(url);
+      } else {
+        this.consentLink.set(`${window.location.origin}/consent`);
+      }
+    } catch {
+      this.consentLink.set(`${window.location.origin}/consent`);
+    } finally {
+      this.consentBusy.set(false);
+    }
   }
 
   /* ── Media Kit PDF (branded one-pager) ────────────────────────── */

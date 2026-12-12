@@ -11,6 +11,8 @@ import {
   signal,
 } from '@angular/core';
 
+import { TranslatePipe } from '../../../../shared/pipes/t.pipe';
+
 /** Payload emitted when the agency registers a new creator. */
 export interface NewInfluencer {
   name: string;
@@ -42,6 +44,7 @@ export interface NewInfluencer {
 @Component({
   selector: 'app-add-influencer-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TranslatePipe],
   templateUrl: './add-influencer-modal.html',
   host: {
     class: 'contents',

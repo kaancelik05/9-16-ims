@@ -4,7 +4,9 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { AuthService } from '../auth/auth.service';
 import { supabase } from '../supabase/supabase-client';
 import { CampaignContextService } from '../campaign/campaign-context.service';
+import { I18nService } from '../i18n/i18n.service';
 import { ThemeService } from '../theme/theme.service';
+import { TranslatePipe } from '../../shared/pipes/t.pipe';
 import { Logo } from '../../shared/ui/logo';
 
 type NavBadge = 'count' | 'pulse' | 'live' | 'safe' | 'format' | 'lock';
@@ -31,7 +33,7 @@ const ROLE_TITLES: Record<string, string> = {
  */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo, TranslatePipe],
   templateUrl: './shell.html',
   host: {
     '(document:click)': 'closeMenus()',
@@ -43,6 +45,7 @@ export class Shell {
   protected readonly auth = inject(AuthService);
   protected readonly campaignContext = inject(CampaignContextService);
   protected readonly theme = inject(ThemeService);
+  protected readonly i18n = inject(I18nService);
 
   constructor() {
     void this.loadCounts();

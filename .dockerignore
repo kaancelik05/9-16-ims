@@ -1,0 +1,16 @@
+node_modules
+dist
+.angular
+.git
+.gitignore
+.env
+.env.*
+.vscode
+.zcode
+docs
+supabase
+scripts
+coverage
+README.md
+*.log
+.DS_Store

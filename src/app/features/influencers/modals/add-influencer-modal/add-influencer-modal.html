@@ -22,17 +22,17 @@
           <div class="flex flex-col">
             <div class="flex items-center gap-2">
               <h2 class="text-headline-sm font-bold tracking-tight text-on-surface">
-                Add Influencer to Roster
+                {{ 'Add Influencer to Roster' | t }}
               </h2>
               <span
                 class="flex items-center gap-1 rounded-full bg-tertiary/10 px-2 py-0.5 font-data-mono text-[11px] font-semibold text-tertiary"
               >
                 <span class="h-1.5 w-1.5 rounded-full bg-tertiary"></span>
-                AI Ready
+                {{ 'AI Ready' | t }}
               </span>
             </div>
             <p class="pt-0.5 text-body-sm text-on-surface-variant">
-              Register a creator and link their social handles.
+              {{ 'Register a creator and link their social handles.' | t }}
             </p>
           </div>
         </div>
@@ -54,7 +54,7 @@
             class="flex items-center gap-1.5 text-label-sm font-semibold uppercase tracking-wider text-primary"
           >
             <span translate="no" class="material-symbols-outlined notranslate text-[15px]">badge</span>
-            <span>1. Creator Identity &amp; Representation</span>
+            <span>{{ '1. Creator Identity & Representation' | t }}</span>
           </div>
           <div class="grid grid-cols-1 gap-space-sm pt-1 md:grid-cols-2">
             <!-- Profile photo picker -->
@@ -67,7 +67,7 @@
                 </span>
               }
               <div class="flex min-w-0 flex-1 flex-col gap-1">
-                <span class="text-label-sm font-medium text-on-surface">Profile Photo</span>
+                <span class="text-label-sm font-medium text-on-surface">{{ 'Profile Photo' | t }}</span>
                 <span class="truncate text-[11px] text-outline">
                   {{ avatarFile()?.name ?? 'JPG / PNG — shown on the roster card and profile' }}
                 </span>
@@ -372,7 +372,7 @@
             type="button"
             (click)="register()"
             [disabled]="!canRegister()"
-            class="flex h-9 items-center gap-1.5 rounded-lg bg-primary-container px-4 text-label-md font-semibold text-on-primary-container shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-all hover:bg-primary hover:text-on-primary disabled:pointer-events-none disabled:opacity-40"
+            class="flex h-9 items-center gap-1.5 rounded-lg bg-primary-container px-4 text-label-md font-semibold text-on-primary-container shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-all hover:bg-primary-strong disabled:pointer-events-none disabled:opacity-40"
           >
             <span translate="no" class="material-symbols-outlined notranslate text-[18px]">person_add</span>
             <span>Register Influencer</span>

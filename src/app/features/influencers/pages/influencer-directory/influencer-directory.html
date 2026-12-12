@@ -3,13 +3,13 @@
   <div class="flex flex-col justify-between gap-space-md xl:flex-row xl:items-center">
     <div class="flex flex-col gap-1">
       <div class="flex items-center gap-2 text-label-sm text-outline">
-        <span class="cursor-pointer transition-colors hover:text-on-surface">Directory</span>
+        <span class="cursor-pointer transition-colors hover:text-on-surface">{{ 'Directory' | t }}</span>
         <span translate="no" class="material-symbols-outlined notranslate text-[14px]">chevron_right</span>
-        <span class="font-medium text-primary">Creator Roster &amp; Discovery</span>
+        <span class="font-medium text-primary">{{ 'Creator Roster & Discovery' | t }}</span>
       </div>
       <div class="flex flex-wrap items-baseline gap-space-sm pt-1">
         <h1 class="text-headline-lg font-bold tracking-tight text-on-surface">
-          Influencer Directory
+          {{ 'Influencer Directory' | t }}
         </h1>
         <div
           class="flex items-center gap-2 rounded-full bg-surface-high px-2.5 py-1 shadow-sm"
@@ -19,7 +19,7 @@
             [class]="source() === 'live' ? 'bg-tertiary' : 'bg-outline'"
           ></span>
           <span class="font-data-mono text-label-sm font-semibold text-on-surface">
-            {{ creators().length }} Creators Registered
+            {{ creators().length }} {{ 'Creators Registered' | t }}
           </span>
         </div>
         <span
@@ -31,7 +31,7 @@
           "
           [title]="source() === 'live' ? 'Roster loaded from Supabase' : 'Design-flight demo roster'"
         >
-          {{ source() === 'live' ? 'Live DB' : 'Demo' }}
+          {{ (source() === 'live' ? 'Live DB' : 'Demo') | t }}
         </span>
         @if (syncNote()) {
           <span class="rounded-full bg-primary-container/15 px-2.5 py-1 text-label-sm font-medium text-primary">
@@ -115,10 +115,10 @@
       <button
         type="button"
         (click)="showModal.set(true)"
-        class="flex h-9 items-center gap-1.5 rounded-lg bg-primary-container px-4 text-label-md font-semibold text-on-primary-container shadow-sm transition-all hover:bg-primary hover:text-on-primary"
+        class="flex h-9 items-center gap-1.5 rounded-lg bg-primary-container px-4 text-label-md font-semibold text-on-primary-container shadow-sm transition-all hover:bg-primary-strong"
       >
         <span translate="no" class="material-symbols-outlined notranslate text-[18px]">person_add</span>
-        <span>Add Influencer</span>
+        <span>{{ 'Add Influencer' | t }}</span>
       </button>
     </div>
   </div>
@@ -132,7 +132,7 @@
           class="flex items-center gap-1 text-label-sm font-semibold uppercase tracking-wider text-outline"
         >
           <span translate="no" class="material-symbols-outlined notranslate text-[14px]">category</span>
-          Creator Niche
+          {{ 'Creator Niche' | t }}
         </label>
         <div class="relative">
           <select
@@ -159,7 +159,7 @@
           class="flex items-center gap-1 text-label-sm font-semibold uppercase tracking-wider text-outline"
         >
           <span translate="no" class="material-symbols-outlined notranslate text-[14px]">hub</span>
-          Active Platforms
+          {{ 'Active Platforms' | t }}
         </label>
         <div class="flex h-9 min-w-0 items-center gap-1.5">
           @for (pill of platformPills; track pill.key) {
@@ -188,7 +188,7 @@
           class="flex items-center gap-1 text-label-sm font-semibold uppercase tracking-wider text-outline"
         >
           <span translate="no" class="material-symbols-outlined notranslate text-[14px]">groups</span>
-          Audience Reach
+          {{ 'Audience Reach' | t }}
         </label>
         <div class="flex h-9 items-center gap-2 rounded-lg bg-surface-lowest px-3 shadow-sm">
           <span class="font-data-mono text-[10px] font-medium text-primary whitespace-nowrap">
@@ -217,7 +217,7 @@
           class="flex items-center gap-1 text-label-sm font-semibold uppercase tracking-wider text-outline"
         >
           <span translate="no" class="material-symbols-outlined notranslate text-[14px]">trending_up</span>
-          Engagement Rate
+          {{ 'Engagement Rate' | t }}
         </label>
         <div class="relative">
           <select
@@ -245,7 +245,7 @@
           class="flex items-center gap-1 text-label-sm font-semibold uppercase tracking-wider text-outline"
         >
           <span translate="no" class="material-symbols-outlined notranslate text-[14px] text-tertiary">sync_alt</span>
-          Asana State
+          {{ 'Asana State' | t }}
         </label>
         <div class="relative">
           <select
@@ -270,7 +270,7 @@
     <!-- Active filter tags ribbon -->
     <div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="text-label-sm uppercase tracking-wider text-outline">Active:</span>
+        <span class="text-label-sm uppercase tracking-wider text-outline">{{ 'Active:' | t }}</span>
 
         @if (erMin() > 0) {
           <span
@@ -470,7 +470,7 @@
         <div class="flex items-center gap-1.5 pt-space-xs">
           <a
             [routerLink]="['/influencers', c.id]"
-            class="flex h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-primary-container text-label-sm font-semibold text-on-primary-container transition-all hover:bg-primary hover:text-on-primary"
+            class="flex h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-primary-container text-label-sm font-semibold text-on-primary-container transition-all hover:bg-primary-strong"
           >
             <span>View Profile</span>
             <span translate="no" class="material-symbols-outlined notranslate text-[14px]">arrow_forward</span>

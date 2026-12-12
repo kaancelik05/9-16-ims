@@ -65,55 +65,55 @@
   --spacing-space-xl: 2rem;
   --spacing-gutter: 1.25rem;
 
-  /* Surfaces */
-  --color-surface-lowest: #0c0e11;
-  --color-surface: #111317;
-  --color-surface-low: #1a1c1f;
-  --color-surface-container: #1e2023;
-  --color-surface-high: #282a2d;
-  --color-surface-highest: #333538;
-  --color-surface-bright: #37393d;
+  /* Surfaces — Obsidian Studio */
+  --color-surface-lowest: #090b0f;
+  --color-surface: #0f1218;
+  --color-surface-low: #151922;
+  --color-surface-container: #1b202b;
+  --color-surface-high: #232938;
+  --color-surface-highest: #2c3345;
+  --color-surface-bright: #353e52;
 
   /* Content */
-  --color-on-surface: #e2e2e6;
-  --color-on-surface-variant: #c2c6d6;
-  --color-outline: #8c909f;
-  --color-outline-variant: #424754;
+  --color-on-surface: #f1f5f9;
+  --color-on-surface-variant: #cbd5e1;
+  --color-outline: #94a3b8;
+  --color-outline-variant: #334155;
 
-  /* Primary (electric blue family) */
-  --color-primary: #adc6ff;
-  --color-primary-container: #4d8eff;
-  --color-on-primary: #0c0e11;
-  --color-on-primary-container: #00285d;
+  /* Primary (Electric Cobalt family — crisp white on cobalt CTA) */
+  --color-primary: #60a5fa;
+  --color-primary-container: #2563eb;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #ffffff;
 
-  /* Tertiary (safety emerald family) */
-  --color-tertiary: #4edea3;
-  --color-tertiary-container: #00a572;
-  --color-on-tertiary: #00311f;
-  --color-on-tertiary-container: #00311f;
+  /* Tertiary (Emerald live/safety family) */
+  --color-tertiary: #34d399;
+  --color-tertiary-container: #059669;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-container: #ffffff;
 
-  /* Secondary (indigo family) */
-  --color-secondary: #c0c1ff;
-  --color-secondary-container: #3131c0;
-  --color-on-secondary: #1a1c5e;
-  --color-on-secondary-container: #b0b2ff;
+  /* Secondary (Indigo family) */
+  --color-secondary: #a5b4fc;
+  --color-secondary-container: #4338ca;
+  --color-on-secondary: #ffffff;
+  --color-on-secondary-container: #e0e7ff;
 
   /* Error */
-  --color-error: #ffb4ab;
-  --color-error-container: #93000a;
-  --color-on-error: #680006;
-  --color-on-error-container: #ffdad6;
+  --color-error: #fca5a5;
+  --color-error-container: #991b1b;
+  --color-on-error: #ffffff;
+  --color-on-error-container: #fee2e2;
 
   /* Legacy aliases (earlier components) */
-  --color-deep: #0c0e11;
-  --color-card: #1a1c1f;
-  --color-elevated: #282a2d;
-  --color-primary-strong: #4d8eff;
-  --color-safety: #4edea3;
-  --color-safety-strong: #00a572;
-  --color-alert: #ffb4ab;
+  --color-deep: #090b0f;
+  --color-card: #151922;
+  --color-elevated: #232938;
+  --color-primary-strong: #1d4ed8;
+  --color-safety: #34d399;
+  --color-safety-strong: #059669;
+  --color-alert: #f87171;
   --color-alert-strong: #dc2626;
-  --color-warning: #f59e0b;
+  --color-warning: #fbbf24;
   --color-warning-strong: #d97706;
 }
 
@@ -191,6 +191,10 @@
   .text-headline-sm {
     font-family: var(--font-display);
   }
+
+  .font-data-mono {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 /* Executive range slider — Audience Reach filter control.
@@ -248,54 +252,54 @@
 .light {
   color-scheme: light;
 
-  /* Surfaces — inverted to a cool-gray ladder */
-  --color-surface-lowest: #f7f8fa;
-  --color-surface: #f2f3f5;
-  --color-surface-low: #eceef1;
-  --color-surface-container: #e5e7eb;
-  --color-surface-high: #d9dce2;
-  --color-surface-highest: #cdd1d8;
-  --color-surface-bright: #c4c9d1;
+  /* Surfaces — Crisp Studio Light */
+  --color-surface-lowest: #f8fafc;
+  --color-surface: #f1f5f9;
+  --color-surface-low: #ffffff;
+  --color-surface-container: #f1f5f9;
+  --color-surface-high: #e2e8f0;
+  --color-surface-highest: #cbd5e1;
+  --color-surface-bright: #94a3b8;
 
   /* Content */
-  --color-on-surface: #1a1c1f;
-  --color-on-surface-variant: #3d4250;
-  --color-outline: #6b7080;
-  --color-outline-variant: #c3c8d4;
+  --color-on-surface: #0f172a;
+  --color-on-surface-variant: #334155;
+  --color-outline: #64748b;
+  --color-outline-variant: #cbd5e1;
 
-  /* Primary (deep blue for light surfaces) */
-  --color-primary: #1a5fd4;
-  --color-primary-container: #d0e2ff;
+  /* Primary (Electric Cobalt — crisp white on cobalt CTA) */
+  --color-primary: #2563eb;
+  --color-primary-container: #2563eb;
   --color-on-primary: #ffffff;
-  --color-on-primary-container: #0d3e8c;
+  --color-on-primary-container: #ffffff;
 
-  /* Tertiary (deep emerald) */
-  --color-tertiary: #00875a;
-  --color-tertiary-container: #b8f5dd;
+  /* Tertiary (Emerald) */
+  --color-tertiary: #059669;
+  --color-tertiary-container: #059669;
   --color-on-tertiary: #ffffff;
-  --color-on-tertiary-container: #004d31;
+  --color-on-tertiary-container: #ffffff;
 
-  /* Secondary (deep indigo) */
+  /* Secondary (Indigo) */
   --color-secondary: #4f46e5;
-  --color-secondary-container: #e0e0ff;
+  --color-secondary-container: #e0e7ff;
   --color-on-secondary: #ffffff;
-  --color-on-secondary-container: #31317e;
+  --color-on-secondary-container: #312e81;
 
   /* Error */
-  --color-error: #c0333d;
-  --color-error-container: #f9d9d9;
+  --color-error: #dc2626;
+  --color-error-container: #fee2e2;
   --color-on-error: #ffffff;
-  --color-on-error-container: #8c1f28;
+  --color-on-error-container: #991b1b;
 
   /* Legacy aliases */
-  --color-deep: #f7f8fa;
-  --color-card: #eceef1;
-  --color-elevated: #d9dce2;
-  --color-primary-strong: #1a5fd4;
-  --color-safety: #00875a;
-  --color-safety-strong: #006b47;
-  --color-alert: #c0333d;
-  --color-alert-strong: #a0252e;
+  --color-deep: #f8fafc;
+  --color-card: #ffffff;
+  --color-elevated: #e2e8f0;
+  --color-primary-strong: #1d4ed8;
+  --color-safety: #059669;
+  --color-safety-strong: #047857;
+  --color-alert: #dc2626;
+  --color-alert-strong: #b91c1c;
   --color-warning: #d97706;
   --color-warning-strong: #b45309;
 

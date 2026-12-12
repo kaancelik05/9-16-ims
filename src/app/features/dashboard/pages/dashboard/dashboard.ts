@@ -15,6 +15,7 @@ import { Campaign } from '../../../../shared/models/domain.models';
 import { CampaignContextService } from '../../../../core/campaign/campaign-context.service';
 import { ConsentApiService } from '../../../../core/consent/consent-api.service';
 import { BrandLogo, type BrandPlatform } from '../../../../shared/ui/brand-logo';
+import { TranslatePipe } from '../../../../shared/pipes/t.pipe';
 import {
   compactCount,
   timeAgo,
@@ -105,7 +106,7 @@ interface ShowcaseCard {
 @Component({
   selector: 'app-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, BrandLogo],
+  imports: [RouterLink, BrandLogo, TranslatePipe],
   templateUrl: './dashboard.html',
   host: { class: 'block' },
 })

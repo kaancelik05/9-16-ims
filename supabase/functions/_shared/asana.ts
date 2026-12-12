@@ -14,11 +14,13 @@ export function asanaToken(): string {
 export async function asanaFetch<T>(
   path: string,
   init: RequestInit = {},
+  patOverride?: string,
 ): Promise<T> {
+  const token = patOverride?.trim() || asanaToken();
   const res = await fetch(`${ASANA_API}${path}`, {
     ...init,
     headers: {
-      Authorization: `Bearer ${asanaToken()}`,
+      Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
       ...(init.headers ?? {}),
     },
@@ -43,6 +45,14 @@ export type CampaignStage =
   | 'content_creation'
   | 'scheduled_live'
   | 'performance_reporting';
+
+export const CANONICAL_STAGE_SECTIONS: Record<CampaignStage, string> = {
+  selection_pitching: '1. Selection & Pitch',
+  briefing_contract: '2. Brief & Contract',
+  content_creation: '3. Draft Approval',
+  scheduled_live: '4. Scheduled / Live',
+  performance_reporting: '5. Performance & ROI',
+};
 
 const SECTION_TO_STAGE: [RegExp, CampaignStage][] = [
   [/select|pitch/i, 'selection_pitching'],

@@ -44,8 +44,63 @@ export class AsanaApiService {
   }
 
   /** Projects visible to the connected PAT — used by connection setup. */
-  listProjects(workspaceId?: string) {
-    return this.call<{ gid: string; name: string }[]>('list-projects', { workspaceId });
+  listProjects(workspaceId?: string, pat?: string) {
+    return this.call<{ gid: string; name: string }[]>('list-projects', { workspaceId, pat });
+  }
+
+  /** Admin-only: validate an Asana PAT (or server PAT) and list workspaces. */
+  validatePat(pat?: string) {
+    return this.call<{
+      user: { gid: string; name: string; email?: string };
+      workspaces: { gid: string; name: string }[];
+      latencyMs: number;
+    }>('validate-pat', { pat });
+  }
+
+  /** Admin-only: inspect a project's sections & custom fields against the 5 Kanban stages. */
+  inspectBoard(projectId: string, pat?: string) {
+    return this.call<{
+      project: {
+        gid: string;
+        name: string;
+        workspaceGid: string | null;
+        workspaceName: string | null;
+      };
+      stages: {
+        stage: string;
+        canonicalName: string;
+        matchedSection: string | null;
+        matchedGid: string | null;
+      }[];
+      customFields: string[];
+    }>('inspect-board', { projectId, pat });
+  }
+
+  /** Admin-only: create missing sections, link campaign, save connection, and sync tasks. */
+  provisionBoard(params: {
+    projectId: string;
+    workspaceId?: string;
+    campaignId?: string;
+    campaignName?: string;
+    createMissingSections?: boolean;
+    pat?: string;
+  }) {
+    return this.call<{
+      connectionId: string | null;
+      projectGid: string;
+      projectName: string;
+      campaignId: string | null;
+      createdSections: number;
+      sectionMap: Record<string, string>;
+      syncedTasks: number;
+    }>('provision-board', params);
+  }
+
+  /** Admin-only: remove an Asana board connection and delete its webhook. */
+  disconnectBoard(projectId: string) {
+    return this.call<{ disconnected: boolean; projectId: string }>('disconnect-board', {
+      projectId,
+    });
   }
 
   /** All tasks of the linked project (synced into `deliverables`). */

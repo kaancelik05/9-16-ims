@@ -7,11 +7,11 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-primary-container text-on-primary-container hover:bg-primary-container/90 border border-primary-container/60 shadow-[0_0_20px_-6px_rgba(77,142,255,0.6)]',
+    'bg-primary-container text-on-primary-container hover:bg-primary-strong border border-primary/25 shadow-[0_6px_20px_-6px_rgba(37,99,235,0.55)] active:scale-[0.98]',
   secondary:
-    'bg-surface-low text-on-surface hover:bg-surface-container border border-white/10',
+    'bg-surface-container text-on-surface hover:bg-surface-high border border-outline-variant/40',
   ghost:
-    'bg-transparent text-on-surface-variant hover:text-on-surface hover:bg-white/5 border border-transparent',
+    'bg-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 border border-transparent',
   danger:
     'bg-error/15 text-error hover:bg-error/25 border border-error/40',
 };

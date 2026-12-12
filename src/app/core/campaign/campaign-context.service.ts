@@ -37,6 +37,13 @@ export class CampaignContextService {
     }
   }
 
+  /** Forces a fresh reload of the campaign roster (e.g. after linking an Asana board). */
+  reload(): Promise<void> {
+    this.loaded = false;
+    this.loading = null;
+    return this.ensureLoaded();
+  }
+
   /** Loads the campaign list once; safe to call from every consumer. */
   ensureLoaded(): Promise<void> {
     if (this.loaded) return Promise.resolve();

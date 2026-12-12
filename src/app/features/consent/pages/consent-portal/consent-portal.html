@@ -19,6 +19,26 @@
     <div
       class="relative rounded-2xl border border-white/10 bg-[#161920] p-6 shadow-[0_0_50px_-15px_rgba(59,130,246,0.18),0_25px_40px_-20px_rgba(0,0,0,0.85)] backdrop-blur-xl sm:rounded-3xl sm:p-8"
     >
+      <!-- Language switcher (EN / TR) -->
+      <div class="absolute right-4 top-4 flex items-center rounded-lg border border-white/10 bg-black/40 p-0.5 text-[11px] font-semibold">
+        <button
+          type="button"
+          (click)="i18n.setLang('en')"
+          class="rounded-md px-2 py-0.5 transition-colors"
+          [class]="i18n.lang() === 'en' ? 'bg-[#3b82f6] text-white' : 'text-slate-400 hover:text-white'"
+        >
+          EN
+        </button>
+        <button
+          type="button"
+          (click)="i18n.setLang('tr')"
+          class="rounded-md px-2 py-0.5 transition-colors"
+          [class]="i18n.lang() === 'tr' ? 'bg-[#3b82f6] text-white' : 'text-slate-400 hover:text-white'"
+        >
+          TR
+        </button>
+      </div>
+
       <!-- Header -->
       <section class="flex flex-col items-center text-center">
         <!-- Brand mark (local — no remote dependency) -->
@@ -114,17 +134,16 @@
             <div class="flex-1">
               <div class="mb-1.5 flex flex-wrap items-center gap-2">
                 <h2 class="flex items-center gap-2 text-sm font-semibold text-white">
-                  <span>Read-Only Campaign Analytics</span>
+                  <span>{{ 'Read-Only Analytics Access' | t }}</span>
                 </h2>
                 <span
                   class="inline-flex items-center rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400"
                 >
-                  Read-Only • Zero Posting Permissions
+                  {{ 'Read-Only • Zero Posting Permissions' | t }}
                 </span>
               </div>
               <p class="text-xs leading-relaxed text-slate-400">
-                Read-only access to campaign performance metrics. 9-16 IMP will never post on
-                your behalf.
+                {{ 'Read-only access to campaign performance metrics. 9-16 IMP will never post on your behalf.' | t }}
               </p>
             </div>
 
@@ -160,12 +179,12 @@
             </div>
             <div class="flex-1 text-xs">
               <label for="terms-conditions" class="cursor-pointer select-none font-semibold text-white">
-                9-16 Agency Influencer Terms &amp; Conditions
+                {{ '9-16 Agency Influencer Terms & Conditions' | t }}
               </label>
               <p class="mt-1 leading-relaxed text-slate-400">
-                Standard influencer marketing terms, NDA and deliverable tracking.
+                {{ 'Standard influencer marketing terms, NDA and deliverable tracking.' | t }}
                 <a href="#terms-modal" class="ml-1 text-[#60a5fa] underline underline-offset-2 transition-colors hover:text-[#93c5fd]">
-                  View Terms &amp; Conditions
+                  {{ 'View Terms & Conditions' | t }}
                 </a>
               </p>
             </div>
@@ -266,14 +285,14 @@
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                 ></path>
               </svg>
-              <span>Authorizing 9-16 Handshake...</span>
+              <span>{{ 'Authorizing 9-16 Handshake...' | t }}</span>
             } @else if (grantState() === 'connected') {
               <svg class="h-4 w-4 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
               </svg>
-              <span>Connected Successfully</span>
+              <span>{{ 'Connected Successfully' | t }}</span>
             } @else {
-              <span>Approve &amp; Connect Accounts</span>
+              <span>{{ 'Approve & Connect Accounts' | t }}</span>
               <svg
                 class="h-4 w-4 transition-transform group-hover:translate-x-0.5"
                 fill="none"
@@ -303,6 +322,101 @@
           </div>
         </div>
       </form>
+
+      @if (grantState() === 'connected') {
+        <section class="mt-6 space-y-3 border-t border-white/10 pt-5" aria-label="Connect Social Channels">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-semibold text-white">{{ 'Step 2 · Connect Your Social Accounts' | t }}</h2>
+              <p class="mt-0.5 text-[11px] text-slate-400">
+                {{ 'Authorize read-only campaign insights (OAuth mock — ready for App Review).' | t }}
+              </p>
+            </div>
+            <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+              {{ 'Read-Only' | t }}
+            </span>
+          </div>
+
+          <div class="space-y-2">
+            @for (item of oauthPlatforms; track item.key) {
+              @let st = connectionOf(item.key);
+              <div class="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5">
+                <div class="flex items-center gap-2.5">
+                  <app-brand-logo [platform]="item.key === 'instagram' ? 'instagram' : item.key === 'tiktok' ? 'tiktok' : 'youtube'" [size]="18" />
+                  <div>
+                    <div class="text-xs font-semibold text-white">{{ item.label }}</div>
+                    <div class="font-mono text-[10px] text-slate-400">{{ item.scopeNote }}</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  (click)="connectOAuth(item.key)"
+                  [disabled]="st.status !== 'disconnected'"
+                  class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+                  [class]="
+                    st.status === 'connected'
+                      ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+                      : st.status === 'connecting'
+                        ? 'bg-slate-700 text-slate-300 cursor-wait'
+                        : 'bg-[#2563eb] text-white hover:bg-[#1d4ed8]'
+                  "
+                >
+                  @if (st.status === 'connected') {
+                    {{ '✓ Connected' | t }}
+                  } @else if (st.status === 'connecting') {
+                    {{ 'Authorizing…' | t }}
+                  } @else {
+                    {{ 'Connect' | t }}
+                  }
+                </button>
+              </div>
+            }
+          </div>
+
+          <!-- Snapchat partner-gated fallback: self-reported metrics -->
+          <div class="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3.5">
+            <div class="mb-2 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <app-brand-logo platform="snapchat" [size]="18" />
+                <span class="text-xs font-semibold text-white">Snapchat (Creator Self-Report)</span>
+              </div>
+              <span class="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
+                Declared
+              </span>
+            </div>
+            <p class="mb-2.5 text-[11px] text-slate-400">
+              Snapchat Creator API is partner-gated. Enter your current baseline so agency reports stay accurate.
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block text-[10px] text-slate-400">
+                Subscribers
+                <input
+                  type="number"
+                  [value]="snapFollowers()"
+                  (input)="snapFollowers.set($any($event.target).value); snapSaved.set(false)"
+                  class="mt-1 w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs text-white focus:border-[#3b82f6] focus:outline-none"
+                />
+              </label>
+              <label class="block text-[10px] text-slate-400">
+                Avg 24h Story Views
+                <input
+                  type="number"
+                  [value]="snapStoryViews()"
+                  (input)="snapStoryViews.set($any($event.target).value); snapSaved.set(false)"
+                  class="mt-1 w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs text-white focus:border-[#3b82f6] focus:outline-none"
+                />
+              </label>
+            </div>
+            <button
+              type="button"
+              (click)="saveSnapchat()"
+              class="mt-2.5 w-full rounded-lg border border-white/15 bg-white/5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:bg-white/10"
+            >
+              {{ snapSaved() ? '✓ Snapchat Baseline Saved' : 'Save Snapchat Metrics' }}
+            </button>
+          </div>
+        </section>
+      }
     </div>
 
     <!-- Security footer -->
